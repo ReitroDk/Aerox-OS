@@ -14,6 +14,5 @@ font_size $FONT_SIZE
 
 EOF
 
-chmod +x ./arquiv/temp_conf/kitty/sysKitty.conf
 
 

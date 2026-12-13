@@ -1,6 +1,20 @@
 #!/bin/bash
 set -euo pipefail
 
+# Este script instala pacotes, reescreve arquivos em /etc e copia uma
+# arvore inteira para /. Sem root ele falhava la adiante, no primeiro
+# `apt update`, com uma mensagem que nao dizia qual era o problema.
+if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
+    echo "ERRO: o aerox precisa ser executado como root." >&2
+    echo "      Use:  sudo ./main.sh     (ou rode como root)" >&2
+    exit 1
+fi
+
+# Qualquer pergunta do debconf durante um apt trava a instalacao
+# esperando um input que ninguem vai digitar. Exportado uma vez aqui,
+# vale para todos os scripts filhos.
+export DEBIAN_FRONTEND=noninteractive
+
 # Project base directories ->
 BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Roles is the directory where the others scripts to configure the system are located

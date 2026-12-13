@@ -30,7 +30,7 @@ text_col=42
 width=50
 text_start_line=1
 
-kitty +kitten icat --align=left --place=\${img_width}x\${img_height}@0x0 /usr/share/aerox/img/sysstatusICO.png
+kitten icat --align=left --scale-up --place=\${img_width}x\${img_height}@0x0 /usr/share/aerox/img/sysstatusICO.png
 
 cursor_pos() {
     printf "\\033[%d;%dH" "\$1" "\$2"

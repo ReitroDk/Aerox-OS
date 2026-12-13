@@ -50,8 +50,7 @@ background = "#1e1e2edd"
 foreground = "#ffffff"
 frame_color = "#285577"
 timeout = 8
-# NÃO coloque "font" aqui (dunst reclama). :contentReference[oaicite:3]{index=3}
+# NAO coloque "font" aqui: dunst so aceita "font" na secao [global].
 EOF
 
-chmod +x ./arquiv/temp_conf/dunst/dunstrc
 

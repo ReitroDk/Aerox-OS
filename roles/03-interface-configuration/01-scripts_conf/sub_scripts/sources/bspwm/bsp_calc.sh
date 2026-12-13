@@ -22,6 +22,15 @@ BASE_H=768
 SCALE_X=$(awk "BEGIN {print $SW / $BASE_W}")
 SCALE_Y=$(awk "BEGIN {print $SH / $BASE_H}")
 
+# Fator unico para o que precisa manter PROPORCAO. Em 16:9 SCALE_X e
+# SCALE_Y sao praticamente iguais e isto nao muda nada; fora de 16:9 eles
+# divergem e escalar cada eixo pelo seu proprio fator distorce o layout
+# (16:10 -> +11% de altura, 4:3 -> +33%).
+#
+# E' a mesma estrategia que o dunst_calc.sh ja usava; so nao tinha sido
+# replicada aqui.
+SCALE_UI=$(awk -v ax="$SCALE_X" -v ay="$SCALE_Y" 'BEGIN{print (ax<ay)?ax:ay}')
+
 ################################
 # 2) SCALE HELPERS             #
 ################################
@@ -34,6 +43,14 @@ scale_w () {
 scale_h () {
     # Arredonda para o inteiro mais próximo
     awk "BEGIN {printf \"%.0f\", $1 * $SCALE_Y}"
+}
+
+# Para TAMANHO de janela (largura/altura), nao para posicao.
+# Usa o menor dos dois fatores para a janela nao deformar quando a tela
+# nao e' 16:9. Posicao continua escalando por eixo, para as janelas
+# seguirem distribuidas pela tela toda.
+scale_ui () {
+    awk "BEGIN {printf \"%.0f\", $1 * $SCALE_UI}"
 }
 
 ################################
@@ -56,10 +73,12 @@ clamp_rect () {
     local w_in=$1 h_in=$2 x_in=$3 y_in=$4
 
     # 1. Escalar os valores originais da base para a resolução atual
-    local w=$(scale_w "$w_in")
-    local h=$(scale_h "$h_in")
-    local x=$(scale_w "$x_in")
-    local y=$(scale_h "$y_in")
+    #    tamanho -> SCALE_UI (preserva a proporcao da janela)
+    #    posicao -> por eixo (mantem a distribuicao na tela)
+    local w=$(scale_ui "$w_in")
+    local h=$(scale_ui "$h_in")
+    local x=$(scale_w  "$x_in")
+    local y=$(scale_h  "$y_in")
 
     # 2. CORREÇÃO DE SEGURANÇA (Crucial para 960x540)
     # Primeiro, garanta que a largura/altura não sejam maiores que a tela inteira
