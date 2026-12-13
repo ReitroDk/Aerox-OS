@@ -61,6 +61,12 @@ start_services() {
     sleep 0.5
     
     # Atalhos de teclado (reinicia sempre ao recarregar o bspwm) overwrite ok
+    #
+    # Sintaxe: sxhkd [OPTIONS] [EXTRA_CONFIG ...]
+    # O -c define o config principal e os argumentos posicionais seguintes
+    # sao configs adicionais. Nao use "-c" duas vezes: o getopt do sxhkd
+    # guarda um unico destino, entao o segundo -c sobrescreveria o
+    # primeiro e o config do sistema seria perdido.
     pkill -x sxhkd 2>/dev/null || true
     sxhkd -c /usr/share/aerox/configs/sxhkd/sxhkdrc "$HOME/.config/sxhkd/sxhkdrc" &
 

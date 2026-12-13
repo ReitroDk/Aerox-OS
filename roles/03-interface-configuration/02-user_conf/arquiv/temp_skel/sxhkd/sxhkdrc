@@ -1,3 +1,23 @@
 # ~/.config/sxhkd/sxhkdrc
-#you can overwrite things here
-include /usr/share/aerox/configs/sxhkd/sxhkdrc
+#
+# Seus atalhos pessoais.
+#
+# O autostartbs.sh inicia o sxhkd assim:
+#
+#     sxhkd -c /usr/share/aerox/configs/sxhkd/sxhkdrc ~/.config/sxhkd/sxhkdrc
+#
+# ou seja, o config do sistema e' o principal (-c) e este arquivo entra
+# como config adicional, conforme "sxhkd [OPTIONS] [EXTRA_CONFIG ...]".
+#
+# NAO existe diretiva "include" no sxhkd. A gramatica dele so aceita:
+#   - linha vazia ou comecando com # -> ignorada
+#   - linha comecando com espaco     -> comando
+#   - qualquer outra                 -> atalho
+#
+# Este arquivo antes trazia "include /usr/share/aerox/configs/sxhkd/sxhkdrc",
+# que o sxhkd tentava ler como um atalho chamado "include".
+#
+# Exemplo:
+#
+#   super + Return
+#       kitty
