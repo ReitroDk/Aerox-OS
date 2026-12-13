@@ -23,10 +23,11 @@ apt install -y \
   `# --- audio ---` \
   pipewire pipewire-pulse wireplumber alsa-utils pavucontrol cava \
   `# --- graphical login ---` \
-  `#     accountsservice: without it the greeter logs "The name` \
-  `#     org.freedesktop.Accounts was not provided by any .service files"` \
-  `#     and shows a plain username field instead of the user list.` \
-  lightdm lightdm-gtk-greeter accountsservice \
+  `#     accountsservice is deliberately NOT installed: it only exists to` \
+  `#     feed the greeter a user list. The greeter is configured to ask for` \
+  `#     the username instead (greeter-hide-users in lightdm.conf), so the` \
+  `#     daemon and its D-Bus service would be dead weight.` \
+  lightdm lightdm-gtk-greeter \
   `# --- GTK theming (dconf-cli is what libadwaita actually reads) ---` \
   dconf-cli libadwaita-1-0 gsettings-desktop-schemas \
   adwaita-icon-theme libglib2.0-bin libgtk-3-bin \
