@@ -1,1 +1,10 @@
-acho q lib e scripts são desnecessarios só põe tudo aq msm
+Os arquivos em sources/ sao SOURCEADOS pelos geradores *_gC.sh, nao
+executados.
+
+Consequencia importante: um `exit` aqui dentro encerra o GERADOR, nao o
+sub-script. Era exatamente esse o bug do brightnessSys.sh, que fazia o
+03-polybar_gC.sh terminar com status 0 deixando o config.ini sem nenhum
+modulo. Use um bloco condicional ou `return`.
+
+Convencao: os sub-scripts acumulam texto em MODULE_CONFIGS e nomes em
+RIGHT_MODULES, e o gerador escreve tudo no fim.

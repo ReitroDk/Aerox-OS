@@ -1,14 +1,15 @@
-adionar repositorios 
-instalar todos pacotes necessarios
+01-Basic: repositorios, pacotes e configuracao de dependencias.
 
-otimizar a dductil e o brightcls em vez de remover só n põe no outro e no dependenci vc instala oq precisa
-NÂO precisa dos dois para poder usar o detect
+Ordem:
+  01-repositories/01-add_repositories.sh     componentes non-free + i386
+  01-repositories/02-configure_repositories.sh  flathub + extrepo/librewolf
+  02-install/01-install.sh                   todos os pacotes
+  (detect_all.sh roda aqui, chamado pelo main.sh)
+  03-dependency_configuration/01-brightness_C.sh  instala brightnessctl se preciso
+  04-beep_config/01-disable_beep.sh          desativa o pcspkr
 
-logo isso é
-
-repos.sh
-local deb.sh
-pos repos. sh
-install. sh
-fonts .sh
-
+Nota historica: a versao antiga instalava brightnessctl E ddcutil e
+removia o que sobrasse com `apt -y remove`. A nota original aqui ja
+apontava o caminho certo -- "em vez de remover so n poe o outro e no
+dependenci vc instala oq precisa" -- e e' o que o codigo faz agora.
+Nada e' desinstalado.

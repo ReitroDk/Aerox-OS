@@ -1,7 +1,22 @@
-aqui ficam valores de variaveis e detecções q irei usar
+Cada subpasta guarda uma deteccao de hardware. O detect.sh escreve um
+arquivo "value" com variaveis de shell que o resto do projeto consome.
 
-resolução:
-brilho: fazer detecção multi monitor tb, se tem um monitor e 1 note usa os dois 
+A ordem vem do prefixo numerico (o glob do detect_all.sh e' alfabetico):
 
-adptador de bateria: obs adicionar caso de 2 baterias (casos raros mas add dps)
-etc, consertar pq no note do lup isso bugou
+  01-resolution  ->  alimenta 05, 06, 07, 08 e os calculos de geometria
+  02-battery     ->  polybar, sysstatus, 03-config_battery
+  03-brightness  ->  polybar, 01-brightness_C
+  04-screen      ->  05-PPI
+  05-PPI         ->  07-XDPI
+  06-scale       ->  SEM CONSUMIDOR (ver abaixo)
+  07-XDPI        ->  polybar, rofi, lightdm, Xresources, cursor, 08-font
+  08-font        ->  kitty
+
+Pendencias conhecidas:
+  - 06-scale_type nao e' lido por ninguem. bsp_calc.sh e dunst_calc.sh
+    recalculam a escala por conta propria. O .bak do bsp_calc mostra que
+    ele sourceava "05-scale_type/value" -- prefixo errado, a pasta e'
+    06 -- e por isso foi abandonado. Resultado: a base 1366x768 esta
+    repetida em tres lugares. Unificar.
+  - brilho: falta deteccao multi-monitor.
+  - os arquivos "value" sao gerados e estao no .gitignore.
