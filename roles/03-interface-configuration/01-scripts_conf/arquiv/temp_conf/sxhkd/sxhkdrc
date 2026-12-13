@@ -53,7 +53,7 @@ super + BackSpace
 # i3lock-fancy is installed by 02-install and a customised copy goes to
 # /usr/local/bin, but nothing in the system ever invoked it -- there was
 # no lock keybinding at all.
-super + shift + x
+ctrl + alt + l
     i3lock-fancy
 
 # NOTE: there used to be a "super + alt + t -> altera-pit" binding here.
