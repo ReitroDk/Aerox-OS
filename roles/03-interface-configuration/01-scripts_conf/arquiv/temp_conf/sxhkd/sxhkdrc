@@ -49,9 +49,18 @@ super + Return
 super + BackSpace
     kitty
 
-# Atalho para altera-pit
-super + alt + t
-    altera-pit
+# Bloquear a tela
+# O i3lock-fancy e' instalado pelo 02-install e uma versao customizada e'
+# colocada em /usr/local/bin, mas nada no sistema chamava ele -- nao
+# havia nenhum atalho de bloqueio.
+super + shift + x
+    i3lock-fancy
+
+# NOTA: aqui existia um atalho "super + alt + t -> altera-pit".
+# O comando altera-pit nao existe no projeto nem em nenhum pacote; era
+# resquicio da feature de mudar a escala em runtime, que ainda nao foi
+# escrita (ver usr/libexec/aerox/aerox_scale/). Atalho removido ate a
+# feature existir.
 
 # make sxhkd reload its configuration files:
 super + Escape
