@@ -1,12 +1,18 @@
 [Unit]
 Description=Battery daemon (upower, minimal)
 After=upower.service systemd-logind.service
-Requires=upower.service
+# Wants, nao Requires: com Requires, uma falha do upower impedia este
+# servico de subir. Wants mantem a ordem de inicializacao sem o
+# acoplamento forte.
+Wants=upower.service
 
 [Service]
 ExecStart=/usr/libexec/aerox/services/battery-daemon.sh
 Restart=always
+# Sem RestartSec o padrao e' 100ms. Se o script sair rapido (ex.: upower
+# nao encontra bateria e ele faz exit 0), o systemd reinicia 10x por
+# segundo ate bater o rate limit.
+RestartSec=5s
 
 [Install]
 WantedBy=multi-user.target
-
