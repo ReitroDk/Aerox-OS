@@ -23,14 +23,15 @@ BASE_H=768
 SCALE_X=$(awk "BEGIN {print $SW / $BASE_W}")
 SCALE_Y=$(awk "BEGIN {print $SH / $BASE_H}")
 
-# Single factor for anything that must keep its PROPORTIONS. On 16:9,
-# SCALE_X and SCALE_Y are practically equal and this changes nothing;
-# off 16:9 they diverge, and scaling each axis by its own factor warps
-# the layout (16:10 -> +11% taller, 4:3 -> +33%).
+# NOTE: each axis is scaled by its own factor, on purpose. The layout
+# was drawn for 16:9 and that is what it is tuned for.
 #
-# Same strategy dunst_calc.sh already used; it had just never been
-# copied over here.
-SCALE_UI=$(awk -v ax="$SCALE_X" -v ay="$SCALE_Y" 'BEGIN{print (ax<ay)?ax:ay}')
+# On screens that are not 16:9, SCALE_X and SCALE_Y diverge and the
+# floating windows stretch along one axis (16:10 is ~11% taller than
+# designed, 4:3 ~33%). It is cosmetic up to a point, but on ultrawide
+# (21:9) the sysstatus panel actually loses rows. See "Known issues" in
+# the README for the one-line change that trades this for a different
+# trade-off.
 
 ################################
 # 2) SCALE HELPERS             #
@@ -44,14 +45,6 @@ scale_w () {
 scale_h () {
     # Round to the nearest integer
     awk "BEGIN {printf \"%.0f\", $1 * $SCALE_Y}"
-}
-
-# For window SIZE (width/height), not position.
-# Uses the smaller of the two factors so windows do not deform when the
-# screen is not 16:9. Position still scales per axis, so windows stay
-# spread across the whole screen.
-scale_ui () {
-    awk "BEGIN {printf \"%.0f\", $1 * $SCALE_UI}"
 }
 
 ################################
@@ -74,12 +67,10 @@ clamp_rect () {
     local w_in=$1 h_in=$2 x_in=$3 y_in=$4
 
     # 1. Scale the base values to the current resolution
-    #    size     -> SCALE_UI (preserves the window's proportions)
-    #    position -> per axis (keeps the spread across the screen)
-    local w=$(scale_ui "$w_in")
-    local h=$(scale_ui "$h_in")
-    local x=$(scale_w  "$x_in")
-    local y=$(scale_h  "$y_in")
+    local w=$(scale_w "$w_in")
+    local h=$(scale_h "$h_in")
+    local x=$(scale_w "$x_in")
+    local y=$(scale_h "$y_in")
 
     # 2. SAFETY CLAMP (crucial at 960x540)
     # Make sure width/height are never larger than the screen itself.

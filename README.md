@@ -113,9 +113,9 @@ every user picks it up.
 ### Scaling
 
 The layout was designed at 1366x768 and everything scales from there.
-Window geometry scales by `min(SCALE_X, SCALE_Y)` so windows keep their
-proportions on non-16:9 screens, while position scales per axis so the
-layout still spreads across the screen.
+Each axis scales by its own factor (`SCALE_X` = width/1366,
+`SCALE_Y` = height/768), which is exactly right on 16:9 and drifts off
+it — see Known issues.
 
 Font size is deliberately **not** tied to physical density. The curve in
 `07-XDPI_type` was fitted empirically (Lagrange interpolation over
@@ -129,11 +129,36 @@ erring small is what keeps it from overflowing its window.
 
 ## Known issues
 
-- **Ultrawide (21:9) screens**: `sysstatus` needs about 14 text rows and
-  only ~11.5 fit, so its content is clipped at the bottom. Font size is
-  derived from screen *width*, while window height scales with screen
-  *height*; on a very wide, short screen those two pull apart. 16:9,
-  16:10, 4:3 and 5:4 are all fine.
+- **Ultrawide (21:9) screens: the sysstatus panel is clipped.**
+
+  On 16:9 everything lines up. Off 16:9 the floating windows stretch
+  along one axis — about 11% too tall on 16:10, 33% on 4:3 — which is
+  only cosmetic. On ultrawide it stops being cosmetic: `sysstatus`
+  needs roughly 14 rows of text and only ~11.5 fit, so the bottom
+  entries (uptime, local IP) are cut off.
+
+  Why: the font size comes from the screen *width* (`08-font_type`
+  picks `BASE_F` from it), while the window's height scales with the
+  screen *height*. On a wide, short screen those two pull apart — the
+  font grows and the window does not.
+
+  If it bothers you, the one-line fix is in
+  `sub_scripts/sources/bspwm/bsp_calc.sh`: compute a single factor and
+  use it for window *size*, keeping per-axis scaling for *position*.
+
+  ```sh
+  SCALE_UI=$(awk -v ax="$SCALE_X" -v ay="$SCALE_Y" 'BEGIN{print (ax<ay)?ax:ay}')
+  ```
+
+  then in `clamp_rect`, scale `w` and `h` by `$SCALE_UI` instead of
+  `$SCALE_X`/`$SCALE_Y`. On 16:9 the output is byte-for-byte identical
+  (verified at 1366x768, 2560x1440 and 3840x2160), so it costs nothing
+  there; it changes 1920x1200 from 1049x547 to 1049x492 and
+  3440x1440 from 1879x656 to 1399x656. `dunst_calc.sh` already does
+  exactly this.
+
+  It is left out by default because the layout is tuned for 16:9 and the
+  author prefers not to change what is working there.
 - **No runtime reconfiguration.** Everything is computed once, at
   install time. Plugging in a different monitor or changing resolution
   afterwards leaves the wallpaper, DPI, fonts and window rectangles at

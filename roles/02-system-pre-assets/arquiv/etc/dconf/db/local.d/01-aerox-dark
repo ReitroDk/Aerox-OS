@@ -1,0 +1,10 @@
+# System-wide dark theme default.
+# This is what libadwaita (GTK4) actually reads -- it ignores
+# settings.ini entirely. Compiled into /etc/dconf/db/local by
+# `dconf update`, which 09-gtk_C.sh runs.
+# Users can still override any of these.
+[org/gnome/desktop/interface]
+color-scheme='prefer-dark'
+gtk-theme='Adwaita-dark'
+icon-theme='Adwaita'
+cursor-theme='ArcStarry-cursors'
