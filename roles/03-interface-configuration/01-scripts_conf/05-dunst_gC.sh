@@ -9,6 +9,19 @@ mkdir -p "./arquiv/temp_conf/dunst"
 
 cat <<EOF > ./arquiv/temp_conf/dunst/dunstrc
 [global]
+# scale = 1 disables dunst's own HiDPI scaling. REQUIRED here, because
+# dunst_calc.sh has already scaled every number below for the detected
+# resolution -- leaving dunst to scale again multiplies the geometry
+# twice.
+#
+# Measured on a 2560x1440 display with Xft.dpi=133:
+#   base offset 500 -> dunst_calc 878 -> dunst drew it at y=1692
+# on a screen 1440 tall, i.e. 252px below the bottom edge. The window
+# was 1102px wide instead of the configured 560. Notifications were
+# being delivered correctly (they showed up in dunstctl history) and
+# simply painted off-screen, which is why they never appeared.
+scale = 1
+
 font = ${DUNST_FONT}
 
 # for a flexible width up to a maximum:
