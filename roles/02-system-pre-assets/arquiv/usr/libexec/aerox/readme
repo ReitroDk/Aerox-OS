@@ -1,2 +1,2 @@
-aqui fica as bibliotecas ou melhor parte dos scripts q vou chamar com source do bin
-
+Libraries and helper scripts meant to be sourced by things in
+/usr/local/bin, rather than executed directly.

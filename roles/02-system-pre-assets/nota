@@ -1,1 +1,3 @@
--lightdm n está dinamico, tamanho do mouse etc
+TODO: the LightDM greeter is only partly dynamic -- the DPI and the
+cursor size are generated from the detected display, but nothing else
+(panel sizes, spacing) adapts to the resolution.

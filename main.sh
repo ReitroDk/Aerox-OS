@@ -1,18 +1,18 @@
 #!/bin/bash
 set -euo pipefail
 
-# Este script instala pacotes, reescreve arquivos em /etc e copia uma
-# arvore inteira para /. Sem root ele falhava la adiante, no primeiro
-# `apt update`, com uma mensagem que nao dizia qual era o problema.
+# This script installs packages, rewrites files under /etc and copies a
+# whole tree into /. Without root it used to fail much later, inside the
+# first `apt update`, with a message that did not say what was wrong.
 if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
-    echo "ERRO: o aerox precisa ser executado como root." >&2
-    echo "      Use:  sudo ./main.sh     (ou rode como root)" >&2
+    echo "ERROR: aerox must be run as root." >&2
+    echo "       Use:  sudo ./main.sh     (or run as root)" >&2
     exit 1
 fi
 
-# Qualquer pergunta do debconf durante um apt trava a instalacao
-# esperando um input que ninguem vai digitar. Exportado uma vez aqui,
-# vale para todos os scripts filhos.
+# Any debconf prompt during apt would hang the install waiting for input
+# nobody is going to type. Exported once here, it applies to every child
+# script.
 export DEBIAN_FRONTEND=noninteractive
 
 # Project base directories ->
@@ -64,7 +64,8 @@ run_script() {
     log "→ Entering: $script_dir"
     log "Running: $script_path"
 
-    # Rodar em subshell evita pushd/popd e evita o bug do set -e matar antes de capturar rc
+    # Running in a subshell avoids pushd/popd and stops set -e from
+    # killing us before we can capture the return code
     if ( cd "$script_dir" && "./$script_name" ); then
         log "Completed successfully: $script_path"
     else

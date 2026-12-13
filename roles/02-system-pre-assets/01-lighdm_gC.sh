@@ -1,10 +1,17 @@
-#!/bin/bash
+#!/usr/bin/env bash
+
+# Generates the LightDM GTK greeter config, scaling the cursor with the
+# detected DPI.
+#
+# Runs BEFORE 02-copy_pre_assents.sh, which copies arquiv/ into /, so the
+# file written here is the one that ends up installed.
+
 set -euo pipefail
 
-source "$UTILS_DIR/detect/values/"*-XDPI_type/value
+. "$UTILS_DIR/detect/values/"*-XDPI_type/value
 
-# o diretorio de saida pode nao existir num clone limpo do git
-# (git nao versiona diretorio vazio)
+# the output directory may not exist in a clean git clone
+# (git does not track empty directories)
 mkdir -p "./arquiv/etc/lightdm"
 
 BASE_DPI=96
@@ -27,4 +34,3 @@ xft-dpi=$DPI
 cursor-theme-size=$CURSOR_SIZE
 
 EOF
-

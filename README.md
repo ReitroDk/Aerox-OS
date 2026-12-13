@@ -7,9 +7,9 @@ minimal Debian system, which turns it into a configured bspwm desktop.
 A bootable ISO may come later, once the project is stable. This is a
 one-person project, so expect it to take a while.
 
-<!-- Para adicionar um screenshot: coloque a imagem em docs/screenshot.png
-     e descomente a linha abaixo. Atencao: o painel sysstatus mostra o
-     IP local e o hostname da maquina.
+<!-- To add a screenshot: drop the image at docs/screenshot.png and
+     uncomment the line below. Note: the sysstatus panel shows the
+     machine's local IP and hostname.
 ![AeroxOS desktop](docs/screenshot.png)
 -->
 

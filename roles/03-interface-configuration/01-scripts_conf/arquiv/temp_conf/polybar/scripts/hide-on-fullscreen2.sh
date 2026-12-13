@@ -1,13 +1,13 @@
 #!/bin/bash
 
-# Escutar eventos relevantes:
-# - node_state: janela mudou de estado (fullscreen, etc)
-# - desktop_focus: trocou de desktop
-# - node_focus: foco mudou para outra janela
-# - node_transfer: janela foi movida entre desktops
-# - node_remove: janela foi fechada
+# Listen for the relevant events:
+# - node_state: a window changed state (fullscreen, etc)
+# - desktop_focus: switched desktop
+# - node_focus: focus moved to another window
+# - node_transfer: a window moved between desktops
+# - node_remove: a window was closed
 bspc subscribe node_state desktop_focus node_focus node_transfer node_remove | while read -r _; do
-    # Pega todas as janelas do desktop atual
+    # Every window on the focused desktop
     windows_on_desktop=$(bspc query -N -d focused)
 
     hide_polybar=false

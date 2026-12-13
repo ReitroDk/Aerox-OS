@@ -5,8 +5,8 @@ set -e
 
 source "./sub_scripts/sources/bspwm/bsp_calc.sh"
 
-# o diretorio de saida pode nao existir num clone limpo do git
-# (git nao versiona diretorio vazio)
+# the output directory may not exist in a clean git clone
+# (git does not track empty directories)
 mkdir -p "./arquiv/temp_conf/bspwm"
 
 ########################
@@ -45,7 +45,7 @@ bspc rule -a mpv_1       desktop="^10" state=floating follow=off rectangle=$MPV1
 bspc rule -a mpv_2       desktop="^10" state=floating follow=off rectangle=$MPV2_RECT
 bspc rule -a kitty-term1 desktop="^10" state=floating follow=on  rectangle=$TERM10_RECT
 
-# desktops fixos
+# fixed desktops
 bspc rule -a librewolf-1 desktop='^1' follow=off
 bspc rule -a steam       desktop='^3' follow=off
 bspc rule -a discord     desktop='^3' follow=off

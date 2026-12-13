@@ -1,118 +1,34 @@
-lightdm -> script p aumentar e diminuir os px da janela
+TODO / ideas
+============
 
-diferent collors betwen alacratty and kitty!
+- LightDM: script to grow and shrink the login window.
+- Alacritty and kitty do not agree on colours; reconcile the palettes.
+- Auto-configure LibreWolf.
+- Optimise desktops 9 and 10.
+- Better sxhkd bindings.
 
-autoconfigure librewolf
+Re-running the installer to reconfigure
+---------------------------------------
+Right now everything is computed once, at install time. Plugging in a
+different monitor or changing resolution leaves the wallpaper, DPI,
+fonts and window rectangles at their old values.
 
-desktop 9 and 10 optmization
+Running main.sh again should reapply all of it. Most of the pieces are
+already idempotent -- the generators rebuild from the "value" files --
+so the missing parts are roughly:
 
-better sxhkd
+  - a flag (e.g. ./main.sh --reconfigure) that skips repositories,
+    package installation and asset copying, and runs only:
+    detect -> generate -> publish -> reload
+  - reloading the live session: xrdb, feh, polybar, dunst, and the
+    bspwm rules (bspc rule -r '*' then reapply). autostartbs.sh already
+    has restart_service() as a starting point.
 
-librewolf:
+See also usr/libexec/aerox/aerox_scale/, reserved for this.
 
-Perfeito — **nesse cenário (Debian 13 + apt + extrepo)** você **pode** incluir o **LibreWolf instalado por padrão** na sua distro pública sem problema legal. O caminho que você escolheu é **correto e bem alinhado com o Debian** 👍
-
-Vou direto ao que importa.
-
----
-
-## ✅ Licença: você está OK
-
-* O LibreWolf é **MPL-2.0** → **pode redistribuir binários**.
-* Usar **extrepo + apt** já cumpre o requisito de **“fonte acessível”**, porque:
-
-  * o repositório fornece **source packages** (`deb-src`),
-  * e o usuário consegue obter o código com `apt source`.
-
-👉 **Você não precisa hospedar o código-fonte**, desde que:
-
-* o repo externo continue acessível, e
-* você **não esconda** de onde o pacote vem.
-
----
-
-## 🧠 Como fazer “do jeito certo” numa distro Debian-based
-
-### 1️⃣ Habilitar o repo via extrepo
-
-Durante a instalação (ou pós-install), algo como:
-
-```bash
-apt install -y extrepo
-extrepo enable librewolf
-apt update
-apt install -y librewolf
-```
-
-✔️ Isso é o **jeito mais limpo** possível
-✔️ Atualizações continuam vindo do upstream
-✔️ Sem dor de cabeça com rebuild
-
----
-
-### 2️⃣ Deixar claro na documentação da distro (importante!)
-
-No **README**, site ou `/usr/share/doc/<sua-distro>/README`:
-
-Inclua algo como:
-
-* “O LibreWolf é distribuído via repositório externo habilitado com extrepo”
-* “O código-fonte está disponível via `apt source librewolf` após habilitar o repositório”
-* Cite explicitamente **MPL-2.0**
-
-Isso cobre a obrigação legal da MPL de **informar como obter o source**.
-
----
-
-### 3️⃣ Não mexa no branding (ou seja cuidadoso)
-
-Se você:
-
-* **só instala o LibreWolf oficial** → OK
-* **não altera nome, logo ou identidade** → OK
-
-⚠️ Se você **aplicar patches próprios**:
-
-* tecnicamente ainda pode chamar de LibreWolf,
-* mas **é mais seguro** deixar claro que é:
-
-  > “LibreWolf (build da <sua distro>)”
-
-Isso evita confusão com o projeto upstream.
-
----
-
-### 4️⃣ Atualizações de segurança (ponto crítico)
-
-Como o LibreWolf **não se auto-atualiza**:
-
-* garanta que o repo habilitado pelo extrepo **não seja removido**
-* e que `apt upgrade` funcione normalmente
-
-💡 Dica:
-
-> não “congele” versões de navegador em release — navegador desatualizado é risco real.
-
----
-
-## ✅ Checklist final (pra publicar tranquilo)
-
-* ✔ LibreWolf instalado via **extrepo**
-* ✔ Repo externo ativo por padrão
-* ✔ Usuário consegue rodar `apt source librewolf`
-* ✔ Aviso de licença/documentação incluído
-* ✔ Sem uso indevido de marcas Mozilla/Firefox
-* ✔ Updates funcionando via apt
-
----
-
-Se quiser, posso:
-
-* revisar o **script de instalação da ISO**
-* sugerir um **texto legalzinho** pra colocar na documentação
-* ou checar se sua abordagem está 100% alinhada com práticas do Debian oficial
-
-Tá no caminho certo 👌
-
-
-
+LibreWolf licensing
+-------------------
+Settled and documented in the README: LibreWolf is MPL-2.0, installed
+unmodified from the official repository via extrepo, and the source is
+reachable with `apt source librewolf`. No need to host the source
+ourselves.

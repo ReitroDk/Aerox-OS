@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 
-# Publica tudo o que os geradores escreveram em arquiv/temp_conf/ para
-# /usr/share/aerox/configs, que e' de onde os stubs em ~/.config apontam.
+# Publishes everything the generators wrote into arquiv/temp_conf/ to
+# /usr/share/aerox/configs, which is where the stubs in ~/.config point.
 #
-# Este era o unico script do pipeline sem `set -e`: se o cp falhasse, o
-# main.sh nao percebia e seguia para o 09 -- justamente o passo que
-# publica TODA a configuracao gerada.
+# This was the only script in the pipeline without `set -e`: if the cp
+# failed, main.sh never noticed and moved on to step 09 -- the very step
+# that publishes ALL the generated configuration.
 
 set -euo pipefail
 
 mkdir -p /usr/share/aerox/configs
 cp -aT ./arquiv/temp_conf /usr/share/aerox/configs
 
-echo "==> configs publicados em /usr/share/aerox/configs"
+echo "==> configs published to /usr/share/aerox/configs"

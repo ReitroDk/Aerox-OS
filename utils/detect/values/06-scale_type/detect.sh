@@ -1,6 +1,14 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-# Calculate SCALE_X and SCALE_Y using your RESOLUTION
+# Computes SCALE_X and SCALE_Y relative to the base layout and writes
+# them to ./value.
+#
+# KNOWN ISSUE: nothing reads this file. bsp_calc.sh and dunst_calc.sh each
+# recompute the same two numbers themselves, so the 1366x768 base is
+# currently repeated in three places. bsp_calc.sh.bak shows this detector
+# used to be sourced as "05-scale_type/value" -- the wrong numeric prefix,
+# the directory is 06 -- which is presumably why it was abandoned.
+# Worth unifying: see utils/detect/values/note.
 
 set -euo pipefail
 
@@ -16,7 +24,7 @@ OUT_FILE="value"
 # SOURCE RESOLUTION
 #############################
 
-source $UTILS_DIR/detect/values/*-resolution_type/value
+. "$UTILS_DIR"/detect/values/*-resolution_type/value
 
 #############################
 # PARSE RESOLUTION
@@ -40,5 +48,3 @@ cat > "$OUT_FILE" <<EOF
 SCALE_X=$SCALE_X
 SCALE_Y=$SCALE_Y
 EOF
-
-

@@ -1,43 +1,43 @@
 #!/usr/bin/env bash
 
-# Instala todos os pacotes de que o aerox precisa.
+# Installs every package aerox needs.
 #
-# A lista esta agrupada por funcao para quem for contribuir conseguir
-# achar as coisas. Nada de versoes fixadas: o alvo e' o Debian 13
-# (trixie) e queremos as atualizacoes de seguranca do apt.
+# The list is grouped by purpose so contributors can find things. No
+# pinned versions: the target is Debian 13 (trixie) and we want apt's
+# security updates.
 
 set -euo pipefail
 
-# Sem isto, qualquer pergunta do debconf (conffile, reinicio de servico)
-# trava a instalacao esperando input que ninguem vai digitar.
+# Without this, any debconf prompt (conffile, service restart) hangs the
+# install waiting for input nobody is going to type.
 export DEBIAN_FRONTEND=noninteractive
 
 apt install -y \
-  `# --- servidor grafico e janelas ---` \
+  `# --- display server and window manager ---` \
   xorg x11-xserver-utils x11-utils \
   bspwm sxhkd picom feh \
-  `# --- barra, menu, notificacoes, bloqueio ---` \
+  `# --- bar, launcher, notifications, screen lock ---` \
   polybar rofi dunst libnotify-bin i3lock-fancy \
-  `# --- terminais e editores ---` \
+  `# --- terminals and editors ---` \
   alacritty kitty neovim ranger \
   `# --- audio ---` \
   pipewire pipewire-pulse wireplumber alsa-utils pavucontrol cava \
-  `# --- login grafico ---` \
+  `# --- graphical login ---` \
   lightdm lightdm-gtk-greeter \
-  `# --- tema GTK (dconf-cli e' o que libadwaita realmente le) ---` \
+  `# --- GTK theming (dconf-cli is what libadwaita actually reads) ---` \
   dconf-cli libadwaita-1-0 gsettings-desktop-schemas \
   adwaita-icon-theme libglib2.0-bin libgtk-3-bin \
-  `# --- caches de fonte/icone/mime, usados por 02-copy_pre_assents.sh ---` \
+  `# --- font/icon/mime cache tools, used by 02-copy_pre_assents.sh ---` \
   fontconfig desktop-file-utils shared-mime-info \
-  `# --- rede (sem isto, um notebook instalado do ISO minimo fica sem wi-fi) ---` \
+  `# --- networking (without this a laptop from the minimal ISO has no wi-fi) ---` \
   network-manager wpasupplicant \
-  `# --- montagem de midia removivel e pastas do usuario ---` \
+  `# --- removable media mounting and standard home folders ---` \
   udisks2 gvfs xdg-user-dirs \
-  `# --- hardware: sensores, bateria, brilho ---` \
+  `# --- hardware: sensors, battery, brightness ---` \
   lm-sensors upower ddcutil mesa-utils \
-  `# --- utilitarios usados pelos scripts ---` \
+  `# --- utilities used by the scripts ---` \
   bc inotify-tools unzip 7zip \
-  `# --- aplicativos ---` \
+  `# --- applications ---` \
   librewolf steam wine mpv flameshot fastfetch pipes-sh
 
 # Flatpaks

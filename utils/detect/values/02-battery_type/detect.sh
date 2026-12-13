@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 
-# Detecta bateria(s) e adaptador AC, gravando em ./value:
+# Detects batteries and the AC adapter, writing to ./value:
 #     BATTERY_TYPE, BATTERY_COUNT, BATTERY_NAMES, ADAPTER_NAME
 #
-# BATTERY_NAMES guarda a PRIMEIRA bateria (e' o que o polybar e o
-# sysstatus consomem); BATTERY_COUNT agora reflete quantas existem de
-# verdade, em vez de ser fixado em 1 -- o `note` do projeto ja pedia
-# isso ("adicionar caso de 2 baterias").
+# BATTERY_NAMES holds the FIRST battery (that is what polybar and
+# sysstatus consume); BATTERY_COUNT now reflects how many actually exist
+# instead of being hardcoded to 1 -- the project's own `note` asked for
+# this ("adicionar caso de 2 baterias").
 
 set -uo pipefail
 
@@ -19,35 +19,36 @@ BATTERY_NAMES=""
 ADAPTER_NAME=""
 
 ################################
-# 1. Baterias
+# 1. Batteries
 ################################
-# Percorre o diretorio em vez de parsear a saida do ls, e confirma pelo
-# campo "type" em vez de confiar so no prefixo do nome.
-baterias=()
+# Walk the directory instead of parsing `ls` output, and confirm with the
+# sysfs "type" field rather than trusting the name prefix.
+batteries=()
 for dir in "$PS"/*; do
     [ -d "$dir" ] || continue
     [ -r "$dir/type" ] || continue
     [ "$(cat "$dir/type" 2>/dev/null)" = "Battery" ] || continue
-    baterias+=("$(basename "$dir")")
+    batteries+=("$(basename "$dir")")
 done
 
-if [ "${#baterias[@]}" -gt 0 ]; then
-    BATTERY_COUNT="${#baterias[@]}"
-    BATTERY_NAMES="${baterias[0]}"
-    if [ "${#baterias[@]}" -eq 1 ]; then
+if [ "${#batteries[@]}" -gt 0 ]; then
+    BATTERY_COUNT="${#batteries[@]}"
+    BATTERY_NAMES="${batteries[0]}"
+    if [ "${#batteries[@]}" -eq 1 ]; then
         BATTERY_TYPE="single"
     else
         BATTERY_TYPE="multiple"
-        echo "  aviso: ${#baterias[@]} baterias encontradas (${baterias[*]});" >&2
-        echo "         polybar e sysstatus vao mostrar apenas ${baterias[0]}." >&2
+        echo "  warning: found ${#batteries[@]} batteries (${batteries[*]});" >&2
+        echo "           polybar and sysstatus will only show ${batteries[0]}." >&2
     fi
 fi
 
 ################################
-# 2. Adaptador AC
+# 2. AC adapter
 ################################
-# Tambem pelo campo "type". O regex anterior era '^(AC|ADP|Mains)', que
-# perde nomes como ACAD (comum em Lenovo/HP) e dependia de parsear ls.
+# Also by the "type" field. The previous regex was '^(AC|ADP|Mains)',
+# which misses names like ACAD (common on Lenovo/HP) and relied on
+# parsing `ls`.
 for dir in "$PS"/*; do
     [ -d "$dir" ] || continue
     [ -r "$dir/type" ] || continue
@@ -57,7 +58,7 @@ for dir in "$PS"/*; do
 done
 
 ################################
-# 3. Gravar
+# 3. Save
 ################################
 cat > "$OUT" <<EOF
 BATTERY_TYPE="$BATTERY_TYPE"
@@ -66,4 +67,4 @@ BATTERY_NAMES="$BATTERY_NAMES"
 ADAPTER_NAME="$ADAPTER_NAME"
 EOF
 
-echo "  bateria: $BATTERY_TYPE (${BATTERY_COUNT})  adaptador: ${ADAPTER_NAME:-nenhum}"
+echo "  battery: $BATTERY_TYPE (${BATTERY_COUNT})  adapter: ${ADAPTER_NAME:-none}"

@@ -1,15 +1,14 @@
-# --- Lógica do Brilho ---
+# --- Brightness logic ---
 #
-# MUST be sourced (por 03-polybar_gC.sh). Nada aqui pode usar "exit":
-# isso encerraria o gerador inteiro. Ver o comentario em
+# MUST be sourced (by 03-polybar_gC.sh). Nothing here may use "exit":
+# that would end the whole generator. See the comment in
 # sub_scripts/brightnessSys.sh.
 #
-# Ordem importa: primeiro tentamos GERAR os scripts de brilho, e so
-# declaramos o [module/brightness] se a geracao deu certo. Caso
-# contrario o polybar ficaria com um custom/script apontando para um
-# executavel que nao existe.
-
-# Os sub-scripts sinalizam sucesso aqui.
+# Order matters: first we try to GENERATE the brightness scripts, and
+# only declare [module/brightness] if that succeeded. Otherwise polybar
+# would be left running a custom/script whose executable does not exist.
+#
+# The sub-scripts signal success through this variable.
 BRIGHTNESS_SCRIPTS_OK=0
 
 if [ -n "$BRIGHTNESS_METHOD" ] && [ "$BRIGHTNESS_METHOD" != "none" ]; then
@@ -19,16 +18,16 @@ if [ -n "$BRIGHTNESS_METHOD" ] && [ "$BRIGHTNESS_METHOD" != "none" ]; then
     elif [[ "$BRIGHTNESS_METHOD" == "sysfs" ]]; then
         source "./sub_scripts/sources/polybar/sub_scripts/brightnessSys.sh"
     else
-        echo "  aviso: BRIGHTNESS_METHOD desconhecido: '$BRIGHTNESS_METHOD'" >&2
+        echo "  warning: unknown BRIGHTNESS_METHOD: '$BRIGHTNESS_METHOD'" >&2
     fi
 
 fi
 
 if [ "$BRIGHTNESS_SCRIPTS_OK" -eq 1 ]; then
-    # Adiciona na lista da barra
+    # Add it to the bar's module list
     RIGHT_MODULES="${RIGHT_MODULES} brightness"
 
-    # Acumula a configuração do bloco INI nesta variável
+    # Accumulate the INI block in this variable
     MODULE_CONFIGS+="$(cat <<EOF
 
 [module/brightness]

@@ -1,35 +1,35 @@
 #!/usr/bin/env bash
 
-# Calcula o PPI (pixels por polegada) a partir da resolucao e do tamanho
-# fisico da tela, e grava PPI em ./value.
+# Computes PPI (pixels per inch) from the resolution and the physical
+# screen size, and writes PPI to ./value.
 #
-# O 04-screen_type pode nao ter conseguido descobrir o tamanho fisico e
-# gravar apenas ERRO=1. Antes nada checava isso: SCREEN_MM_W ficava sem
-# definicao, o awk recebia "BEGIN {print  / 25.4}" -- erro de sintaxe --,
-# PPI saia vazio e o 07-XDPI_type morria com exit 2, derrubando a
-# instalacao sem explicacao nenhuma. Agora ERRO=1 cai para PPI_PADRAO.
+# 04-screen_type may have failed to find the physical size and written
+# only ERRO=1. Nothing used to check that: SCREEN_MM_W stayed undefined,
+# awk received "BEGIN {print  / 25.4}" -- a syntax error -- PPI came out
+# empty, and 07-XDPI_type then died with exit 2, killing the install with
+# no explanation at all. ERRO=1 now falls back to PPI_DEFAULT.
 
 set -uo pipefail
 
 OUT="./value"
-PPI_PADRAO=96      # densidade classica do X11; serve de chute seguro
+PPI_DEFAULT=96      # classic X11 density; a safe guess
 
 . "$UTILS_DIR/detect/values/01-resolution_type/value"
 . "$UTILS_DIR/detect/values/04-screen_type/value"
 
-usar_padrao() {
-    echo "  aviso: $1; usando PPI=$PPI_PADRAO" >&2
-    printf '# fallback: %s\nPPI=%.2f\n' "$1" "$PPI_PADRAO" > "$OUT"
+use_default() {
+    echo "  warning: $1; using PPI=$PPI_DEFAULT" >&2
+    printf '# fallback: %s\nPPI=%.2f\n' "$1" "$PPI_DEFAULT" > "$OUT"
     exit 0
 }
 
-[ "${ERRO:-1}" -eq 0 ] || usar_padrao "tamanho fisico da tela desconhecido"
+[ "${ERRO:-1}" -eq 0 ] || use_default "physical screen size unknown"
 
 IFS='x' read -r PX_W PX_H <<< "${RESOLUTION:-}"
 
-# Toda entrada da conta precisa ser um numero positivo.
+# Every input to the calculation must be a positive number.
 for v in "${PX_W:-0}" "${PX_H:-0}" "${SCREEN_MM_W:-0}" "${SCREEN_MM_H:-0}"; do
-    [[ "$v" =~ ^[0-9]+$ ]] && [ "$v" -gt 0 ] || usar_padrao "medida invalida ('$v')"
+    [[ "$v" =~ ^[0-9]+$ ]] && [ "$v" -gt 0 ] || use_default "invalid measurement ('$v')"
 done
 
 PPI=$(awk -v pw="$PX_W" -v ph="$PX_H" -v mw="$SCREEN_MM_W" -v mh="$SCREEN_MM_H" '
@@ -39,10 +39,11 @@ PPI=$(awk -v pw="$PX_W" -v ph="$PX_H" -v mw="$SCREEN_MM_W" -v mh="$SCREEN_MM_H" 
         printf "%.2f", (ppi_x + ppi_y) / 2
     }')
 
-# Uma tela plausivel fica entre ~50 e ~600 PPI. Fora disso o EDID mentiu.
+# A plausible display sits somewhere between ~50 and ~600 PPI.
+# Outside that range, the EDID lied.
 awk -v p="$PPI" 'BEGIN { exit !(p >= 50 && p <= 600) }' \
-    || usar_padrao "PPI calculado fora da faixa plausivel ($PPI)"
+    || use_default "computed PPI outside the plausible range ($PPI)"
 
-printf '# calculado a partir de %s e %smm x %smm\nPPI=%s\n' \
+printf '# computed from %s and %smm x %smm\nPPI=%s\n' \
     "$RESOLUTION" "$SCREEN_MM_W" "$SCREEN_MM_H" "$PPI" > "$OUT"
 echo "  PPI: $PPI"

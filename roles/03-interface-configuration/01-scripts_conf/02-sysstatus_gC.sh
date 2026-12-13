@@ -139,7 +139,7 @@ cat >> "$OUT" <<EOF
 
     clear_line \$((text_start_line+$START+3))
     cursor_pos \$((text_start_line+$START+3)) "\$text_col"
-    printf "  / usage: %s" "\$disk_usage" #parei aq
+    printf "  / usage: %s" "\$disk_usage" 
 
     clear_line \$((text_start_line+$START+4))
     cursor_pos \$((text_start_line+$START+4)) "\$text_col"

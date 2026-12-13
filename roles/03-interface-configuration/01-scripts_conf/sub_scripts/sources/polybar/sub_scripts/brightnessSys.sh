@@ -1,18 +1,18 @@
 #!/bin/bash
 
-# ATENCAO: este arquivo e' SOURCEADO por brightness.sh, que por sua vez e'
-# sourceado por 03-polybar_gC.sh. Um "exit" aqui encerraria o gerador
-# inteiro -- e com status 0, entao o main.sh registraria sucesso enquanto
-# o config.ini ficaria sem modules-left/right e sem nenhum [module/*].
-# Por isso tudo abaixo vive dentro de um "if" em vez de usar exit/return.
+# WARNING: this file is SOURCED by brightness.sh, which is itself sourced
+# by 03-polybar_gC.sh. An "exit" here would end the whole generator -- and
+# with status 0, so main.sh would log success while config.ini was left
+# without modules-left/right and without a single [module/*] section.
+# That is why everything below lives inside an "if" instead of exit/return.
 
 OUT_DIR="./arquiv/temp_conf/polybar/scripts"
 BL_PATH="/sys/class/backlight"
 BL_NAME="$(ls "$BL_PATH" 2>/dev/null | head -n1)"
 
 if [ -z "$BL_NAME" ]; then
-  echo "  aviso: BRIGHTNESS_METHOD=sysfs mas $BL_PATH esta vazio;" >&2
-  echo "         os scripts de brilho do polybar nao serao gerados." >&2
+  echo "  warning: BRIGHTNESS_METHOD=sysfs but $BL_PATH is empty;" >&2
+  echo "           polybar brightness scripts will not be generated." >&2
 else
 
 mkdir -p "$OUT_DIR"
@@ -72,7 +72,7 @@ chmod +x \
   "${OUT_DIR}/brightness-up.sh" \
   "${OUT_DIR}/brightness-down.sh"
 
-# sinaliza para brightness.sh que o [module/brightness] pode ser declarado
+# tell brightness.sh that [module/brightness] may be declared
 BRIGHTNESS_SCRIPTS_OK=1
 
 fi

@@ -1,63 +1,64 @@
 #!/usr/bin/env bash
 
-# Instala os stubs de configuracao em /etc/skel (para usuarios futuros) e
-# no ~/.config dos usuarios que ja existem.
+# Installs the config stubs into /etc/skel (for future users) and into
+# the ~/.config of users that already exist.
 #
-# Os stubs sao arquivos de uma linha que apontam para
-# /usr/share/aerox/configs. E' o que torna a atualizacao facil: o config
-# pesado fica em /usr, e o usuario so tem o ponteiro.
+# The stubs are one-line files pointing at /usr/share/aerox/configs.
+# That is what makes updating easy: the heavy config lives in /usr and
+# the user only holds a pointer.
 #
-# Duas correcoes em relacao a versao anterior:
+# Two fixes over the previous version:
 #
-# 1) ~/.config nascia pertencendo ao root. Num Debian 13 recem-instalado
-#    com apenas "standard system utilities", /etc/skel nao tem .config
-#    (so .bashrc, .profile e .bash_logout), e sem ambiente grafico nada
-#    cria esse diretorio -- entao quem criava era o `mkdir -p "$cfg"`
-#    daqui, rodando como root. O chown seguinte cobria as 11 subpastas
-#    mas nunca o $cfg em si, e o usuario ficava sem poder criar nada novo
-#    em ~/.config. Nao era caso de borda: era o caminho padrao.
+# 1) ~/.config was created owned by root. On a freshly installed Debian
+#    13 with only "standard system utilities", /etc/skel has no .config
+#    (just .bashrc, .profile and .bash_logout), and with no desktop
+#    environment nothing else creates it -- so the `mkdir -p "$cfg"`
+#    here, running as root, was always what created it. The chown that
+#    followed covered the 11 subdirectories but never $cfg itself, and
+#    the user was left unable to create anything new in ~/.config. Not
+#    an edge case: the default path.
 #
-# 2) `chown "$user:$user"` assume que o grupo primario tem o mesmo nome
-#    do usuario. Isso vale com USERGROUPS=yes (o padrao do Debian), mas
-#    quebra com `adduser --ingroup users`, LDAP, ou `useradd -g`. Como o
-#    script roda com `set -e`, o chown falhando derrubava a instalacao
-#    no ultimo passo, depois de / ja ter sido todo modificado.
+# 2) `chown "$user:$user"` assumes the primary group shares the user's
+#    name. True under USERGROUPS=yes (Debian's default), but broken with
+#    `adduser --ingroup users`, LDAP, or `useradd -g`. Since the script
+#    runs with `set -e`, a failing chown aborted the install at the very
+#    last step, after / had already been modified.
 
 set -euo pipefail
 
 SRC_DIR=./arquiv/temp_skel
 
-# --- 1) /etc/skel: vale para usuarios criados daqui pra frente ---
+# --- 1) /etc/skel: applies to users created from now on ---
 install -d -m 0755 /etc/skel/.config
 cp -aT "$SRC_DIR" /etc/skel/.config
-echo "==> /etc/skel/.config preenchido"
+echo "==> /etc/skel/.config populated"
 
-# --- 2) usuarios que ja existem ---
+# --- 2) users that already exist ---
 for home in /home/*; do
     [ -d "$home" ] || continue
 
     user="$(basename "$home")"
     id "$user" >/dev/null 2>&1 || continue
 
-    # Grupo primario real, em vez de assumir que e' igual ao login.
+    # Real primary group, instead of assuming it matches the login name.
     group="$(id -gn "$user")"
     cfg="$home/.config"
 
-    # install -d ja cria com o dono certo, entao ~/.config nunca fica
-    # pertencendo ao root.
+    # install -d creates it with the right owner, so ~/.config never
+    # ends up belonging to root.
     install -d -o "$user" -g "$group" -m 0755 "$cfg"
 
-    # --backup=numbered: se o usuario ja tinha um config proprio, ele
-    # vira arquivo.~1~ em vez de desaparecer.
+    # --backup=numbered: if the user already had their own config, it
+    # becomes file.~1~ instead of disappearing.
     cp -aT --backup=numbered "$SRC_DIR" "$cfg"
 
-    # chown apenas no que veio do skel. Percorrer o proprio SRC_DIR evita
-    # a lista fixa de 11 nomes que havia aqui -- que era preciso lembrar
-    # de atualizar toda vez que uma pasta nova entrasse em temp_skel.
+    # chown only what came from the skel. Walking SRC_DIR avoids the
+    # hardcoded list of 11 names that used to be here -- which had to be
+    # updated by hand every time a new directory entered temp_skel.
     for d in "$SRC_DIR"/*/; do
         sub="$(basename "$d")"
         [ -e "$cfg/$sub" ] && chown -R "$user:$group" "$cfg/$sub"
     done
 
-    echo "==> $user ($group): ~/.config atualizado"
+    echo "==> $user ($group): ~/.config updated"
 done

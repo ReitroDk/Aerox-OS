@@ -1,23 +1,23 @@
 # ~/.config/sxhkd/sxhkdrc
 #
-# Seus atalhos pessoais.
+# Your personal keybindings.
 #
-# O autostartbs.sh inicia o sxhkd assim:
+# autostartbs.sh starts sxhkd like this:
 #
 #     sxhkd -c /usr/share/aerox/configs/sxhkd/sxhkdrc ~/.config/sxhkd/sxhkdrc
 #
-# ou seja, o config do sistema e' o principal (-c) e este arquivo entra
-# como config adicional, conforme "sxhkd [OPTIONS] [EXTRA_CONFIG ...]".
+# so the system config is the main one (-c) and this file is an
+# additional config, per "sxhkd [OPTIONS] [EXTRA_CONFIG ...]".
 #
-# NAO existe diretiva "include" no sxhkd. A gramatica dele so aceita:
-#   - linha vazia ou comecando com # -> ignorada
-#   - linha comecando com espaco     -> comando
-#   - qualquer outra                 -> atalho
+# There is NO "include" directive in sxhkd. Its grammar only accepts:
+#   - blank lines or lines starting with # -> ignored
+#   - lines starting with a space          -> command
+#   - anything else                        -> hotkey
 #
-# Este arquivo antes trazia "include /usr/share/aerox/configs/sxhkd/sxhkdrc",
-# que o sxhkd tentava ler como um atalho chamado "include".
+# This file used to contain "include /usr/share/aerox/configs/sxhkd/sxhkdrc",
+# which sxhkd tried to parse as a hotkey named "include".
 #
-# Exemplo:
+# Example:
 #
 #   super + Return
 #       kitty

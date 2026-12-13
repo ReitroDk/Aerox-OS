@@ -1,10 +1,10 @@
-Os arquivos em sources/ sao SOURCEADOS pelos geradores *_gC.sh, nao
-executados.
+Files under sources/ are SOURCED by the *_gC.sh generators, not
+executed.
 
-Consequencia importante: um `exit` aqui dentro encerra o GERADOR, nao o
-sub-script. Era exatamente esse o bug do brightnessSys.sh, que fazia o
-03-polybar_gC.sh terminar com status 0 deixando o config.ini sem nenhum
-modulo. Use um bloco condicional ou `return`.
+Important consequence: an `exit` in here ends the GENERATOR, not the
+sub-script. That was exactly the brightnessSys.sh bug, which made
+03-polybar_gC.sh finish with status 0 leaving config.ini without a
+single module. Use a conditional block or `return`.
 
-Convencao: os sub-scripts acumulam texto em MODULE_CONFIGS e nomes em
-RIGHT_MODULES, e o gerador escreve tudo no fim.
+Convention: sub-scripts accumulate text in MODULE_CONFIGS and names in
+RIGHT_MODULES, and the generator writes everything out at the end.

@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# Avisa o usuario quando a bateria fica baixa e desliga a maquina quando
-# chega ao critico. Roda como root, via battery-daemon.service.
+# Warns the user when the battery gets low and powers the machine off
+# when it reaches critical. Runs as root, via battery-daemon.service.
 
 # Detect battery device via upower
 BAT=$(upower -e | grep battery | head -n 1)
@@ -12,40 +12,40 @@ shutdown_triggered=false
 
 # Function to send notifications to the user logged into X11
 #
-# Antes isto usava `sudo -u "$USER" DISPLAY=:0 ... notify-send`, o que
-# tinha tres problemas:
+# This used to call `sudo -u "$USER" DISPLAY=:0 ... notify-send`, which
+# had three problems:
 #
-#  1. O sudo pode nem estar instalado. Numa instalacao minima do Debian
-#     em que se define uma senha de root, o instalador NAO instala sudo
-#     (ele e' Priority: optional). Como esta funcao e' o unico aviso
-#     antes do `systemctl poweroff` 30 segundos depois, a maquina
-#     desligava sozinha sem avisar nada.
-#  2. `sudo VAR=valor comando` so repassa as variaveis se o sudoers
-#     permitir; com env_reset (padrao no Debian) elas sao descartadas, e
-#     sem DISPLAY/DBUS o notify-send nao chega em ninguem.
-#  3. O servico ja roda como root, entao o sudo nunca foi necessario.
+#  1. sudo may not be installed at all. On a minimal Debian install
+#     where you set a root password, the installer does NOT pull sudo in
+#     (it is Priority: optional). Since this function is the only
+#     warning before the `systemctl poweroff` 30 seconds later, the
+#     machine powered itself off with no warning whatsoever.
+#  2. `sudo VAR=value command` only forwards those variables if sudoers
+#     allows it; with env_reset (Debian's default) they are dropped, and
+#     without DISPLAY/DBUS notify-send reaches nobody.
+#  3. The service already runs as root, so sudo was never needed.
 #
-# runuser faz o mesmo sem nada disso e vem do util-linux, que e'
-# Essential -- impossivel faltar.
+# runuser does the same without any of that, and comes from util-linux,
+# which is Essential -- it cannot be missing.
 notify_user() {
-    local mensagem="$1"
-    local usuario uid
+    local message="$1"
+    local target_user uid
 
     # Detects the logged-in user on the screen :0
-    usuario=$(who | awk '/:0/ {print $1; exit}')
-    [ -z "$usuario" ] && return 0
+    target_user=$(who | awk '/:0/ {print $1; exit}')
+    [ -z "$target_user" ] && return 0
 
-    uid=$(id -u "$usuario" 2>/dev/null) || return 0
+    uid=$(id -u "$target_user" 2>/dev/null) || return 0
 
-    runuser -u "$usuario" -- env \
+    runuser -u "$target_user" -- env \
         DISPLAY=:0 \
         DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
-        notify-send -u critical "Battery Monitor" "$mensagem" 2>/dev/null
+        notify-send -u critical "Battery Monitor" "$message" 2>/dev/null
 
-    # Rede de seguranca: se a notificacao grafica falhar (sem sessao,
-    # dunst morto, dbus fora do ar), o wall ainda alcanca qualquer
-    # terminal aberto. Importa porque o passo seguinte desliga a maquina.
-    echo "Battery Monitor: $mensagem" | wall 2>/dev/null
+    # Safety net: if the graphical notification fails (no session, dunst
+    # dead, dbus down), wall still reaches any open terminal. This
+    # matters because the next step powers the machine off.
+    echo "Battery Monitor: $message" | wall 2>/dev/null
 }
 
 # Listen for battery change events
@@ -54,9 +54,9 @@ upower --monitor | while read -r _; do
     CAP=$(echo "$INFO" | awk '/percentage/ {gsub("%",""); print $2}')
     STATE=$(echo "$INFO" | awk '/state/ {print $2}')
 
-    # CAP vem vazio se a bateria sumir do barramento (acontece em
-    # suspend/resume). Sem esta guarda, `(( CAP > 30 ))` vira erro de
-    # sintaxe a cada evento e enche o journal.
+    # CAP comes back empty if the battery drops off the bus (happens on
+    # suspend/resume). Without this guard, `(( CAP > 30 ))` becomes a
+    # syntax error on every event and floods the journal.
     [[ "$CAP" =~ ^[0-9]+$ ]] || continue
 
     # The estate will reset if the battery level rises above 30%
@@ -74,7 +74,7 @@ upower --monitor | while read -r _; do
         continue
     fi
 
-    # Critical Battery (10% ou menos)
+    # Critical battery (10% or less)
     if (( CAP <= 10 )) && [ "$STATE" = "discharging" ] && [ "$shutdown_triggered" = false ]; then
         shutdown_triggered=true
         notify_user "Low Battery. System will power off in 30 seconds"

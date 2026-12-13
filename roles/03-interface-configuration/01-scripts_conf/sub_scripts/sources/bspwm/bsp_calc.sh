@@ -13,22 +13,23 @@ source $UTILS_DIR/detect/values/*-resolution_type/value
 SW=${RESOLUTION%x*}
 SH=${RESOLUTION#*x}
 
-# DEFINIÇÃO DA BASE (Layout original desenhado em 1366x768)
+# BASE DEFINITION (original layout drawn at 1366x768)
 BASE_W=1366
 BASE_H=768
 
-# Calcula o fator de escala com precisão de ponto flutuante via awk
-# Isso substitui a leitura de arquivos externos para garantir que a matemática bata
+# Compute the scale factor in floating point via awk.
+# This replaces reading an external file, so the maths always lines up.
+# (see utils/detect/values/note: 06-scale_type is unused because of this)
 SCALE_X=$(awk "BEGIN {print $SW / $BASE_W}")
 SCALE_Y=$(awk "BEGIN {print $SH / $BASE_H}")
 
-# Fator unico para o que precisa manter PROPORCAO. Em 16:9 SCALE_X e
-# SCALE_Y sao praticamente iguais e isto nao muda nada; fora de 16:9 eles
-# divergem e escalar cada eixo pelo seu proprio fator distorce o layout
-# (16:10 -> +11% de altura, 4:3 -> +33%).
+# Single factor for anything that must keep its PROPORTIONS. On 16:9,
+# SCALE_X and SCALE_Y are practically equal and this changes nothing;
+# off 16:9 they diverge, and scaling each axis by its own factor warps
+# the layout (16:10 -> +11% taller, 4:3 -> +33%).
 #
-# E' a mesma estrategia que o dunst_calc.sh ja usava; so nao tinha sido
-# replicada aqui.
+# Same strategy dunst_calc.sh already used; it had just never been
+# copied over here.
 SCALE_UI=$(awk -v ax="$SCALE_X" -v ay="$SCALE_Y" 'BEGIN{print (ax<ay)?ax:ay}')
 
 ################################
@@ -36,19 +37,19 @@ SCALE_UI=$(awk -v ax="$SCALE_X" -v ay="$SCALE_Y" 'BEGIN{print (ax<ay)?ax:ay}')
 ################################
 
 scale_w () {
-    # Arredonda para o inteiro mais próximo
+    # Round to the nearest integer
     awk "BEGIN {printf \"%.0f\", $1 * $SCALE_X}"
 }
 
 scale_h () {
-    # Arredonda para o inteiro mais próximo
+    # Round to the nearest integer
     awk "BEGIN {printf \"%.0f\", $1 * $SCALE_Y}"
 }
 
-# Para TAMANHO de janela (largura/altura), nao para posicao.
-# Usa o menor dos dois fatores para a janela nao deformar quando a tela
-# nao e' 16:9. Posicao continua escalando por eixo, para as janelas
-# seguirem distribuidas pela tela toda.
+# For window SIZE (width/height), not position.
+# Uses the smaller of the two factors so windows do not deform when the
+# screen is not 16:9. Position still scales per axis, so windows stay
+# spread across the whole screen.
 scale_ui () {
     awk "BEGIN {printf \"%.0f\", $1 * $SCALE_UI}"
 }
@@ -57,7 +58,7 @@ scale_ui () {
 # 3) CLAMP & RECT HELPERS      #
 ################################
 
-# Garante que um valor não exceda o máximo
+# Clamp a value to a maximum
 clamp_val () {
     local v=$1 max=$2
     if [ "$v" -gt "$max" ]; then
@@ -72,29 +73,28 @@ clamp_val () {
 clamp_rect () {
     local w_in=$1 h_in=$2 x_in=$3 y_in=$4
 
-    # 1. Escalar os valores originais da base para a resolução atual
-    #    tamanho -> SCALE_UI (preserva a proporcao da janela)
-    #    posicao -> por eixo (mantem a distribuicao na tela)
+    # 1. Scale the base values to the current resolution
+    #    size     -> SCALE_UI (preserves the window's proportions)
+    #    position -> per axis (keeps the spread across the screen)
     local w=$(scale_ui "$w_in")
     local h=$(scale_ui "$h_in")
     local x=$(scale_w  "$x_in")
     local y=$(scale_h  "$y_in")
 
-    # 2. CORREÇÃO DE SEGURANÇA (Crucial para 960x540)
-    # Primeiro, garanta que a largura/altura não sejam maiores que a tela inteira
-    # Se forem, força a ser o tamanho da tela (menos uma margem de segurança opcional)
+    # 2. SAFETY CLAMP (crucial at 960x540)
+    # Make sure width/height are never larger than the screen itself.
     if [ "$w" -gt "$SW" ]; then w=$SW; fi
     if [ "$h" -gt "$SH" ]; then h=$SH; fi
 
-    # 3. CORREÇÃO DE POSIÇÃO
-    # Se (Posição X + Largura) > Largura da Tela, empurra o X para trás
+    # 3. POSITION CLAMP
+    # If (x + width) > screen width, push x back.
     local max_x=$((SW - w))
     local max_y=$((SH - h))
 
     x=$(clamp_val "$x" "$max_x")
     y=$(clamp_val "$y" "$max_y")
 
-    # Retorna o formato geometry do X11
+    # Return X11 geometry format
     echo "${w}x${h}+${x}+${y}"
 }
 
@@ -102,16 +102,16 @@ clamp_rect () {
 # 4) BASE LAYOUT (1366x768)    #
 ################################
 
-# Configurações globais escaladas
+# Scaled global settings
 BORDER=$(scale_w 2)
-# Se a resolução for muito pequena, garante gap mínimo de 1 ou 2
+# On very small resolutions, keep a minimum gap
 GAP=$(scale_w 10)
 if [ "$GAP" -lt 2 ]; then GAP=2; fi
 
 SPLIT_RATIO=0.5
 
-# --- DEFINIÇÃO DOS RETÂNGULOS (Baseados no layout 1366x768) ---
-# A função clamp_rect agora aceita os valores originais e faz a escala internamente
+# --- RECTANGLE DEFINITIONS (based on the 1366x768 layout) ---
+# clamp_rect takes the base values and scales them internally
 
 # Desktop 10
 STATUS_RECT=$(clamp_rect 746 350 602 40)

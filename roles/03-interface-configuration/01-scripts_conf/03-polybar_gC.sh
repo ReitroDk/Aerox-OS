@@ -2,31 +2,31 @@
 
 set -e
 
-#criação de var
+# accumulators filled in by the sourced sub-scripts below
 RIGHT_MODULES="pulseaudio"
 MODULE_CONFIGS=""
 
-####exporta de utils###
+#### values from utils ###
 
-#xdpi
+# dpi
 source $UTILS_DIR/detect/values/*-XDPI_type/value
-#bateria 
+# battery
 source $UTILS_DIR/detect/values/*-battery_type/value
-#brilho
+# brightness
 source $UTILS_DIR/detect/values/*-brightness_type/value
 
-###sources de código###
+### sourced code ###
 
 echo "generating polybar config..."
 
-#xdpi
+# dpi
 source "./sub_scripts/sources/polybar/XDPI.sh"
-#brilho
+# brightness
 source "./sub_scripts/sources/polybar/brightness.sh"
-#bateria 
+# battery
 source "./sub_scripts/sources/polybar/battery.sh"
 
-#escreve as var no config
+# write the accumulated values into the config
 
 RIGHT_MODULES="${RIGHT_MODULES} memory cpu date"
 

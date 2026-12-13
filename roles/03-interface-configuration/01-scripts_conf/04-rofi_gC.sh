@@ -3,28 +3,28 @@ set -e
 
 source $UTILS_DIR/detect/values/*-XDPI_type/value
 
-# o diretorio de saida pode nao existir num clone limpo do git
-# (git nao versiona diretorio vazio)
+# the output directory may not exist in a clean git clone
+# (git does not track empty directories)
 mkdir -p "./arquiv/temp_conf/rofi"
 
 cat <<EOF > ./arquiv/temp_conf/rofi/config.rasi
 @theme "/usr/share/aerox/configs/rofi/themes/01-rofi_theme"
 
 configuration {
-    // Ícones e aparência
+    // Icons and appearance
     show-icons: true;
 
-    // Tamanho geral da interface (aumenta ícones, fonte, espaçamento)
+    // Overall interface size (scales icons, font and spacing)
     dpi: $DPI;
 
-    // Comportamento padrão
+    // Default behaviour
     modi: "drun,run,window";
-    sidebar-mode: false;  // esse true fica legal tb
+    sidebar-mode: false;
     fullscreen: false;
     lines: 10;
     columns: 1;
 
-    // Histórico e entradas
+    // History and entries
     sort: true;
     cycle: true;
     fuzzy: true;

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 
 
-#verifica se já tem / inicializa (chamado pelo bsp)
+# Checks what is already running and starts the rest (called by bspwmrc)
 
-# ===== Função para abrir janelas kitty com espera ativa =====
+# ===== Helper: open kitty windows, waiting for each to appear =====
 
 kitty_exists() {
     local class="$1"
@@ -25,7 +25,7 @@ start_kitty() {
             kitty --title "$title" --class "$class" bash -lc "$cmd" &
         fi
 
-        # espera curta (ajusta se quiser)
+        # short wait (tweak if needed)
         for i in {1..40}; do
             kitty_exists "$class" && break
             sleep 0.1
@@ -44,34 +44,34 @@ start_kitty_windows() {
     start_kitty "mpv_1" "mpv_1" "cava; exec bash"
     start_kitty "kitty-term1" "kitty-term1" "ls; exec bash"
     start_kitty "kitty-term2" "kitty-term2" "exec bash"
-#novos ->
+# newer ones ->
     start_kitty "kitty-nvim1" "kitty-nvim1" "cd ~/text && nvim; exec bash"
     start_kitty "kitty-ranger1" "kitty-ranger1" "ranger; exec bash"
     start_kitty "kitty-mp31" "kitty-mp31" "cd ~/; exec bash"
     start_kitty "kitty-pipes1" "kitty-pipes1" "pipes; exec bash"
   }
 
-  # ===== Autostart do BSPWM =====
+  # ===== BSPWM autostart =====
 start_services() {
-    # Carrega Xresources
+    # Load Xresources
     xrdb -merge "/usr/share/aerox/configs/xresources/Xconf"
 
-    # Define o wallpaper
+    # Set the wallpaper
     pgrep -x feh >/dev/null || feh --bg-scale "/usr/share/aerox/img/AIwallpaper.png" &
     sleep 0.5
     
-    # Atalhos de teclado (reinicia sempre ao recarregar o bspwm) overwrite ok
+    # Keybindings (always restarted when bspwm reloads)
     #
-    # Sintaxe: sxhkd [OPTIONS] [EXTRA_CONFIG ...]
-    # O -c define o config principal e os argumentos posicionais seguintes
-    # sao configs adicionais. Nao use "-c" duas vezes: o getopt do sxhkd
-    # guarda um unico destino, entao o segundo -c sobrescreveria o
-    # primeiro e o config do sistema seria perdido.
+    # Syntax: sxhkd [OPTIONS] [EXTRA_CONFIG ...]
+    # -c sets the main config and the positional arguments after it are
+    # additional configs. Do NOT use "-c" twice: sxhkd parses options
+    # with getopt into a single destination, so a second -c would replace
+    # the first and the system config would be lost.
     pkill -x sxhkd 2>/dev/null || true
     sxhkd -c /usr/share/aerox/configs/sxhkd/sxhkdrc "$HOME/.config/sxhkd/sxhkdrc" &
 
 
-    # Notificações
+    # Notifications
     pgrep -x dunst >/dev/null || dunst &
 
     # Compositor
@@ -80,19 +80,21 @@ start_services() {
     # Polybar
     pgrep -x polybar >/dev/null || polybar &
 
-    # Ocultar polybar em fullscreen
+    # Hide polybar when a window goes fullscreen
     pgrep -f "/usr/share/aerox/configs/polybar/scripts/hide-on-fullscreen2.sh" >/dev/null || "/usr/share/aerox/configs/polybar/scripts/hide-on-fullscreen2.sh" &
 
-    # Desativar suspensão/energia (X11)
+    # Disable screen blanking / DPMS (X11)
     xset s off -dpms s noblank &
 
-    # Corrige a tecla /°?
+    # Fixes the /, ? and degree key.
+    # NOTE: keycode 105 is ABNT2-specific. On other layouts this remaps
+    # the wrong key -- comment it out if you are not on a BR layout.
     xmodmap -e "keycode 105 = slash question degree"
 
-    # Corrigir cursor (necessario?)
+    # Fix cursor (needed?)
     #xsetroot -cursor_name left_ptr &
 
-    # Abrir janelas kitty com espera ativa
+    # Open the kitty windows
     start_kitty_windows
 
     # LibreWolf
@@ -109,27 +111,27 @@ start_services() {
 
     # Session
     pgrep -f network.loki.Session >/dev/null || flatpak run network.loki.Session &
-}  # <-- FECHA start_services AQUI
+}  # <-- end of start_services
 
 
 restart_service() {
     service="$1"
     case "$service" in
         picom|polybar|dunst|sxhkd|feh)
-            echo "Reiniciando $service..."
+            echo "Restarting $service..."
             pkill -x "$service"
             sleep 0.3
             eval "$service &"
             ;;
         hidepolybar)
-            echo "Reiniciando script hide-on-fullscreen..."
+            echo "Restarting hide-on-fullscreen script..."
             pkill -f "/usr/share/aerox/configs/polybar/scripts/hide-on-fullscreen2.sh"
             sleep 0.3
             "/usr/share/aerox/configs/polybar/scripts/hide-on-fullscreen2.sh" &
             ;;
         *)
-            echo "Serviço não reconhecido: $service"
-            echo "Opções: picom, polybar, dunst, sxhkd, feh, hidepolybar"
+            echo "Unknown service: $service"
+            echo "Options: picom, polybar, dunst, sxhkd, feh, hidepolybar"
             ;;
     esac
 }

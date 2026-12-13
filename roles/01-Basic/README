@@ -1,15 +1,15 @@
-01-Basic: repositorios, pacotes e configuracao de dependencias.
+01-Basic: repositories, packages and dependency configuration.
 
-Ordem:
-  01-repositories/01-add_repositories.sh     componentes non-free + i386
+Order:
+  01-repositories/01-add_repositories.sh        non-free components + i386
   01-repositories/02-configure_repositories.sh  flathub + extrepo/librewolf
-  02-install/01-install.sh                   todos os pacotes
-  (detect_all.sh roda aqui, chamado pelo main.sh)
-  03-dependency_configuration/01-brightness_C.sh  instala brightnessctl se preciso
-  04-beep_config/01-disable_beep.sh          desativa o pcspkr
+  02-install/01-install.sh                      every package
+  (detect_all.sh runs here, called by main.sh)
+  03-dependency_configuration/01-brightness_C.sh  installs brightnessctl if needed
+  04-beep_config/01-disable_beep.sh             disables the pcspkr
 
-Nota historica: a versao antiga instalava brightnessctl E ddcutil e
-removia o que sobrasse com `apt -y remove`. A nota original aqui ja
-apontava o caminho certo -- "em vez de remover so n poe o outro e no
-dependenci vc instala oq precisa" -- e e' o que o codigo faz agora.
-Nada e' desinstalado.
+Historical note: the old version installed both brightnessctl AND
+ddcutil and removed whichever was left over with `apt -y remove`. The
+original note here already pointed the right way -- "em vez de remover
+so n poe o outro e no dependenci vc instala oq precisa" -- and that is
+what the code does now. Nothing is ever uninstalled.

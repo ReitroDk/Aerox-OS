@@ -141,5 +141,5 @@ chmod +x \
   "${OUT_DIR}/brightness-up.sh" \
   "${OUT_DIR}/brightness-down.sh"
 
-# sinaliza para brightness.sh que o [module/brightness] pode ser declarado
+# tell brightness.sh that [module/brightness] may be declared
 BRIGHTNESS_SCRIPTS_OK=1

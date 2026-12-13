@@ -1,33 +1,34 @@
 #!/usr/bin/env bash
 
-# Descobre o tamanho FISICO da tela (em milimetros) e grava em ./value:
+# Finds the PHYSICAL screen size (in millimetres) and writes to ./value:
 #     SCREEN_MM_W, SCREEN_MM_H, ERRO
 #
-# Quem consome isso e' o 05-PPI_type, que divide a resolucao pelo tamanho
-# fisico. Para a conta fazer sentido, os dois precisam estar falando do
-# MESMO monitor -- por isso este script casa o EDID com a RESOLUTION ja
-# detectada, em vez de pegar o primeiro conector conectado que aparecer.
+# 05-PPI_type consumes this, dividing the resolution by the physical
+# size. For that to mean anything, both have to describe the SAME
+# monitor -- which is why this script matches the EDID against the
+# already-detected RESOLUTION instead of taking the first connected
+# connector it finds.
 #
-# Numa maquina com dois monitores (ex.: DisplayPort 2560x1440 + HDMI
-# 1600x900), pegar o primeiro da lista era sorte de ordem alfabetica do
-# glob: casar 2560x1440 com os 432mm do HDMI daria PPI 150 em vez de 109.
+# On a two-head machine (e.g. DisplayPort 2560x1440 + HDMI 1600x900),
+# taking the first in the list was down to glob ordering luck: pairing
+# 2560x1440 with the HDMI's 432mm gives PPI 150 instead of 109.
 #
-# ERRO=1 nao aborta a instalacao: o 05-PPI_type cai para um PPI padrao.
+# ERRO=1 does not abort the install: 05-PPI_type falls back to a default.
 
 set -uo pipefail
 
 OUT_FILE="./value"
 : > "$OUT_FILE"
 
-# Resolucao ja detectada pelo 01-resolution_type (pode nao existir se este
-# script for rodado isolado).
+# Resolution already found by 01-resolution_type (may be absent if this
+# script is run on its own).
 RES_FILE="${UTILS_DIR:-../../..}/detect/values/01-resolution_type/value"
 RESOLUTION=""
 [ -f "$RES_FILE" ] && . "$RES_FILE"
 
-# Le os bytes 21/22 do EDID (tamanho em cm) e, quando disponivel, refina
-# com o Detailed Timing Descriptor (bytes 66-68, em mm).
-ler_edid() {
+# Reads EDID bytes 21/22 (size in cm) and, when available, refines with
+# the Detailed Timing Descriptor (bytes 66-68, in mm).
+read_edid() {
     local edid_path="$1"
     local hex_cm w_cm h_cm width_mm height_mm hex_dtd b66 b67 b68 w_dtd h_dtd diff_w
 
@@ -37,16 +38,16 @@ ler_edid() {
     w_cm=$((16#${hex_cm:0:2}))
     h_cm=$((16#${hex_cm:2:2}))
 
-    # Valida AS DUAS dimensoes. Antes so a largura era checada, entao um
-    # EDID com altura 0 (acontece em TV/projetor) passava e virava
-    # divisao por zero la no calculo do PPI.
+    # Validate BOTH dimensions. Only the width used to be checked, so an
+    # EDID reporting zero height (happens on TVs and projectors) passed
+    # through and became a division by zero in the PPI calculation.
     [ "$w_cm" -gt 10 ] && [ "$w_cm" -lt 250 ] || return 1
     [ "$h_cm" -gt  5 ] && [ "$h_cm" -lt 250 ] || return 1
 
     width_mm=$((w_cm * 10))
     height_mm=$((h_cm * 10))
 
-    # O DTD traz o tamanho em mm (mais preciso que os cm arredondados).
+    # The DTD carries the size in mm, finer than the rounded centimetres.
     hex_dtd=$(od -An -j 66 -N 3 -t x1 "$edid_path" 2>/dev/null | tr -d '[:space:]')
     if [ ${#hex_dtd} -eq 6 ]; then
         b66=$((16#${hex_dtd:0:2}))
@@ -66,39 +67,39 @@ ler_edid() {
     return 0
 }
 
-gravar() {
+save() {
     cat >> "$OUT_FILE" <<EOF
 SCREEN_MM_W=$SCREEN_MM_W
 SCREEN_MM_H=$SCREEN_MM_H
 ERRO=0
 EOF
-    echo "  tela fisica: ${SCREEN_MM_W}mm x ${SCREEN_MM_H}mm  (${1})"
+    echo "  physical screen: ${SCREEN_MM_W}mm x ${SCREEN_MM_H}mm  (${1})"
     exit 0
 }
 
-# --- 1a passada: o conector cujo modo nativo bate com a RESOLUTION ---
+# --- 1st pass: the connector whose native mode matches RESOLUTION ---
 if [ -n "$RESOLUTION" ]; then
     for edid_path in /sys/class/drm/*/edid; do
         [ -f "$edid_path" ] || continue
         dir="$(dirname "$edid_path")"
         [ "$(cat "$dir/status" 2>/dev/null)" = "connected" ] || continue
         [ "$(head -n1 "$dir/modes" 2>/dev/null)" = "$RESOLUTION" ] || continue
-        ler_edid "$edid_path" && gravar "EDID de $(basename "$dir"), modo $RESOLUTION"
+        read_edid "$edid_path" && save "EDID of $(basename "$dir"), mode $RESOLUTION"
     done
 fi
 
-# --- 2a passada: qualquer conector conectado ---
+# --- 2nd pass: any connected connector ---
 for edid_path in /sys/class/drm/*/edid; do
     [ -f "$edid_path" ] || continue
     dir="$(dirname "$edid_path")"
     [ "$(cat "$dir/status" 2>/dev/null)" = "connected" ] || continue
-    ler_edid "$edid_path" && gravar "EDID de $(basename "$dir")"
+    read_edid "$edid_path" && save "EDID of $(basename "$dir")"
 done
 
-# --- 3a passada: xrandr, se ja houver uma sessao grafica ---
-# (a versao antiga subia um "Xorg :99" aqui, com sleep de 2s e um trap que
-#  disparava antes de X_PID existir; num instalador em TTY isso e' frágil
-#  demais para valer o risco, entao so usamos o X que ja estiver de pe)
+# --- 3rd pass: xrandr, if a graphical session is already running ---
+# (the old version spawned "Xorg :99" here, with a 2s sleep race and a
+#  trap that fired before X_PID was assigned; far too fragile for an
+#  installer on a TTY, so we only use an X server that already exists)
 if [ -n "${DISPLAY:-}" ] && command -v xrandr >/dev/null 2>&1; then
     LINE=$(xrandr --query 2>/dev/null | grep ' connected' \
            | grep -Eo '[0-9]+mm x [0-9]+mm' | head -n1)
@@ -106,11 +107,11 @@ if [ -n "${DISPLAY:-}" ] && command -v xrandr >/dev/null 2>&1; then
         SCREEN_MM_W=$(echo "$LINE" | grep -oE '^[0-9]+')
         SCREEN_MM_H=$(echo "$LINE" | grep -oE '[0-9]+mm$' | grep -oE '[0-9]+')
         if [ "${SCREEN_MM_W:-0}" -gt 0 ] && [ "${SCREEN_MM_H:-0}" -gt 0 ]; then
-            gravar "xrandr"
+            save "xrandr"
         fi
     fi
 fi
 
 echo "ERRO=1" >> "$OUT_FILE"
-echo "  aviso: tamanho fisico da tela desconhecido; o PPI usara um padrao." >&2
+echo "  warning: physical screen size unknown; PPI will use a default." >&2
 exit 0

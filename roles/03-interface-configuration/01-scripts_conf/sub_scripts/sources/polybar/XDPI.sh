@@ -1,5 +1,5 @@
-# MUST be sourced. Cria o diretorio de saida: num clone limpo do git ele
-# pode nao existir, porque git nao versiona diretorio vazio.
+# MUST be sourced. Creates the output directory: in a clean git clone it
+# may not exist, because git does not track empty directories.
 mkdir -p ./arquiv/temp_conf/polybar
 
 cat <<EOF > ./arquiv/temp_conf/polybar/config.ini 

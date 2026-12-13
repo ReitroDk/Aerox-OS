@@ -1,44 +1,44 @@
 #!/usr/bin/env bash
 
-# Converte PPI + altura da tela no DPI que o X vai usar (Xft.dpi), e grava
-# DPI em ./value.
+# Turns PPI + screen height into the DPI the X server will use
+# (Xft.dpi), and writes DPI to ./value.
 #
-# A curva abaixo NAO e' a densidade fisica: ela foi ajustada
-# empiricamente (interpolacao de Lagrange sobre ~10 pontos considerados
-# confortaveis), por isso DPI e PPI real nao coincidem -- e nem deveriam.
-# Nao "corrija" os coeficientes achando que e' bug.
+# The curve below is NOT physical density: it was fitted empirically
+# (Lagrange interpolation over roughly ten points that felt comfortable),
+# which is why DPI and real PPI do not match -- and are not meant to.
+# Do not "fix" the coefficients thinking this is a bug.
 #
-# O DPI alimenta polybar, rofi, dunst, o greeter do LightDM, o tamanho do
-# cursor e o Xft.dpi global.
+# DPI feeds polybar, rofi, dunst, the LightDM greeter, the cursor size
+# and the global Xft.dpi.
 #
-# A unica mudanca aqui foi deixar de abortar: antes o awk fazia `exit 2`
-# com entrada invalida e, sob `set -e`, isso derrubava a instalacao
-# inteira sem mensagem. Agora cai para o DPI padrao.
+# The only change here was to stop aborting: the awk used to `exit 2` on
+# invalid input which, under `set -e`, took down the whole install with
+# no message. It now falls back to the default DPI.
 
 set -uo pipefail
 
 OUT="./value"
-DPI_PADRAO=96
+DPI_DEFAULT=96
 
 . "$UTILS_DIR/detect/values/01-resolution_type/value"
 . "$UTILS_DIR/detect/values/05-PPI_type/value"
 
-usar_padrao() {
-    echo "  aviso: $1; usando DPI=$DPI_PADRAO" >&2
-    printf 'DPI="%s"\n' "$DPI_PADRAO" > "$OUT"
+use_default() {
+    echo "  warning: $1; using DPI=$DPI_DEFAULT" >&2
+    printf 'DPI="%s"\n' "$DPI_DEFAULT" > "$OUT"
     exit 0
 }
 
-# RESOLUTION="1366x768" -> ALTURA=768
-ALTURA="${RESOLUTION##*x}"
+# RESOLUTION="1366x768" -> HEIGHT=768
+HEIGHT="${RESOLUTION##*x}"
 
-[[ "$ALTURA" =~ ^[0-9]+$ ]] && [ "$ALTURA" -gt 0 ] \
-    || usar_padrao "altura da tela invalida ('$ALTURA')"
+[[ "$HEIGHT" =~ ^[0-9]+$ ]] && [ "$HEIGHT" -gt 0 ] \
+    || use_default "invalid screen height ('$HEIGHT')"
 awk -v p="${PPI:-0}" 'BEGIN { exit !(p > 0) }' \
-    || usar_padrao "PPI invalido ('${PPI:-}')"
+    || use_default "invalid PPI ('${PPI:-}')"
 
 dpi="$(
-  awk -v ppi="$PPI" -v h="$ALTURA" '
+  awk -v ppi="$PPI" -v h="$HEIGHT" '
     BEGIN {
       dpi = (0.056 * h) + (5 * sqrt(ppi))
       printf "%d", int(dpi + 0.5)
@@ -46,7 +46,7 @@ dpi="$(
 )"
 
 [[ "$dpi" =~ ^[0-9]+$ ]] && [ "$dpi" -ge 48 ] && [ "$dpi" -le 480 ] \
-    || usar_padrao "DPI calculado fora da faixa plausivel ('$dpi')"
+    || use_default "computed DPI outside the plausible range ('$dpi')"
 
 printf 'DPI="%s"\n' "$dpi" > "$OUT"
 echo "  DPI: $dpi"

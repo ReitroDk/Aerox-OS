@@ -6,7 +6,7 @@
 roles/02-system-pre-assets/arquiv/usr/share/fonts/JetBrainsMono.zip
 roles/01-Basic/02-install/arquiv/*.deb
 
-# Cursor theme is still shipped as a .7z and extracted at install time;
+# The cursor theme still ships as a .7z, extracted at install time;
 # ignore only the directory it unpacks into.
 roles/02-system-pre-assets/arquiv/usr/share/icons/*/
 

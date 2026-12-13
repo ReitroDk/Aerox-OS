@@ -1,22 +1,22 @@
-Cada subpasta guarda uma deteccao de hardware. O detect.sh escreve um
-arquivo "value" com variaveis de shell que o resto do projeto consome.
+Each subdirectory holds one hardware detection. Its detect.sh writes a
+"value" file with shell variables that the rest of the project consumes.
 
-A ordem vem do prefixo numerico (o glob do detect_all.sh e' alfabetico):
+Order comes from the numeric prefix (detect_all.sh globs alphabetically):
 
-  01-resolution  ->  alimenta 05, 06, 07, 08 e os calculos de geometria
+  01-resolution  ->  feeds 05, 06, 07, 08 and all geometry maths
   02-battery     ->  polybar, sysstatus, 03-config_battery
   03-brightness  ->  polybar, 01-brightness_C
   04-screen      ->  05-PPI
   05-PPI         ->  07-XDPI
-  06-scale       ->  SEM CONSUMIDOR (ver abaixo)
+  06-scale       ->  NO CONSUMER (see below)
   07-XDPI        ->  polybar, rofi, lightdm, Xresources, cursor, 08-font
   08-font        ->  kitty
 
-Pendencias conhecidas:
-  - 06-scale_type nao e' lido por ninguem. bsp_calc.sh e dunst_calc.sh
-    recalculam a escala por conta propria. O .bak do bsp_calc mostra que
-    ele sourceava "05-scale_type/value" -- prefixo errado, a pasta e'
-    06 -- e por isso foi abandonado. Resultado: a base 1366x768 esta
-    repetida em tres lugares. Unificar.
-  - brilho: falta deteccao multi-monitor.
-  - os arquivos "value" sao gerados e estao no .gitignore.
+Known gaps:
+  - 06-scale_type is read by nobody. bsp_calc.sh and dunst_calc.sh each
+    recompute the scale themselves. bsp_calc.sh.bak shows it used to
+    source "05-scale_type/value" -- wrong prefix, the directory is 06 --
+    which is presumably why it was dropped. Result: the 1366x768 base is
+    repeated in three places. Worth unifying.
+  - brightness: multi-monitor detection is still missing.
+  - the "value" files are generated and are in .gitignore.

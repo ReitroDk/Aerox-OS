@@ -1,87 +1,87 @@
 #!/usr/bin/env bash
 
-# Habilita os componentes contrib / non-free / non-free-firmware (steam,
-# wine, firmware de wifi e placa de video) e a arquitetura i386.
+# Enables the contrib / non-free / non-free-firmware components (Steam,
+# Wine, wifi and GPU firmware) plus the i386 architecture.
 #
-# O Debian 13 pode ter as fontes em dois formatos, dependendo da midia de
-# instalacao usada:
+# Debian 13 can keep its sources in one of two formats, depending on the
+# install media used:
 #
-#   deb822   -> /etc/apt/sources.list.d/debian.sources   (formato novo)
-#   classico -> /etc/apt/sources.list                     (uma linha por repo)
+#   deb822  -> /etc/apt/sources.list.d/debian.sources   (newer format)
+#   classic -> /etc/apt/sources.list                    (one line per repo)
 #
-# A versao anterior simplesmente sobrescrevia o sources.list classico com
-# um heredoc. Num sistema que usa deb822, isso deixa OS DOIS ativos e todo
-# `apt update` passa a avisar "Target Packages is configured multiple
-# times". Aqui detectamos qual formato esta em uso e mexemos so nele.
+# The previous version simply overwrote the classic sources.list with a
+# heredoc. On a system using deb822 that leaves BOTH active, and every
+# `apt update` starts warning "Target Packages is configured multiple
+# times". Here we detect which format is in use and only touch that one.
 #
-# O codename tambem era fixo ("trixie") em seis lugares; agora sai do
-# /etc/os-release, entao o script nao aponta para a release errada quando
-# o Debian 14 sair.
+# The codename was also hardcoded ("trixie") in six places; it now comes
+# from /etc/os-release, so the script will not point at the wrong release
+# once Debian 14 is out.
 
 set -euo pipefail
 
 export DEBIAN_FRONTEND=noninteractive
 
-COMPONENTES="main contrib non-free non-free-firmware"
+COMPONENTS="main contrib non-free non-free-firmware"
 DEB822="/etc/apt/sources.list.d/debian.sources"
-CLASSICO="/etc/apt/sources.list"
+CLASSIC="/etc/apt/sources.list"
 
 . /etc/os-release
 CODENAME="${VERSION_CODENAME:-}"
 if [ -z "$CODENAME" ]; then
-    echo "ERRO: nao foi possivel descobrir o codename em /etc/os-release." >&2
+    echo "ERROR: could not determine the codename from /etc/os-release." >&2
     exit 1
 fi
-echo "==> Debian detectado: $CODENAME"
+echo "==> Debian detected: $CODENAME"
 
-# Backup antes de qualquer alteracao: o usuario pode ter mirror local,
-# proxy ou repositorio proprio configurado.
-BACKUP_SUFIXO=".aerox.bak"
-fazer_backup() {
-    [ -f "$1" ] && [ ! -f "$1$BACKUP_SUFIXO" ] && cp -a "$1" "$1$BACKUP_SUFIXO" \
-        && echo "    backup: $1$BACKUP_SUFIXO"
+# Back up before changing anything: the user may have a local mirror, a
+# proxy or their own repository configured.
+BACKUP_SUFFIX=".aerox.bak"
+backup() {
+    [ -f "$1" ] && [ ! -f "$1$BACKUP_SUFFIX" ] && cp -a "$1" "$1$BACKUP_SUFFIX" \
+        && echo "    backup: $1$BACKUP_SUFFIX"
     return 0
 }
 
 if [ -f "$DEB822" ]; then
-    # --- formato deb822: so acrescentamos os componentes que faltam ---
-    echo "==> fontes em deb822 ($DEB822)"
-    fazer_backup "$DEB822"
-    python3 - "$DEB822" "$COMPONENTES" <<'PY'
+    # --- deb822 format: just append the missing components ---
+    echo "==> sources in deb822 format ($DEB822)"
+    backup "$DEB822"
+    python3 - "$DEB822" "$COMPONENTS" <<'PY'
 import sys
-caminho, componentes = sys.argv[1], sys.argv[2].split()
-linhas = open(caminho).read().splitlines()
-saida, mudou = [], False
-for linha in linhas:
-    if linha.lower().startswith("components:"):
-        atuais = linha.split(":", 1)[1].split()
-        novos = atuais + [c for c in componentes if c not in atuais]
-        if novos != atuais:
-            mudou = True
-        linha = "Components: " + " ".join(novos)
-    saida.append(linha)
-open(caminho, "w").write("\n".join(saida) + "\n")
-print("    componentes atualizados" if mudou else "    componentes ja estavam completos")
+path, components = sys.argv[1], sys.argv[2].split()
+lines = open(path).read().splitlines()
+out, changed = [], False
+for line in lines:
+    if line.lower().startswith("components:"):
+        current = line.split(":", 1)[1].split()
+        merged = current + [c for c in components if c not in current]
+        if merged != current:
+            changed = True
+        line = "Components: " + " ".join(merged)
+    out.append(line)
+open(path, "w").write("\n".join(out) + "\n")
+print("    components updated" if changed else "    components already complete")
 PY
 else
-    # --- formato classico ---
-    echo "==> fontes no formato classico ($CLASSICO)"
-    fazer_backup "$CLASSICO"
-    cat > "$CLASSICO" <<EOF
-# Gerado pelo instalador do aerox. O arquivo anterior foi preservado em
-# ${CLASSICO}${BACKUP_SUFIXO}
-deb http://deb.debian.org/debian/ $CODENAME $COMPONENTES
-deb-src http://deb.debian.org/debian/ $CODENAME $COMPONENTES
+    # --- classic format ---
+    echo "==> sources in classic format ($CLASSIC)"
+    backup "$CLASSIC"
+    cat > "$CLASSIC" <<EOF
+# Generated by the aerox installer. The previous file was kept at
+# ${CLASSIC}${BACKUP_SUFFIX}
+deb http://deb.debian.org/debian/ $CODENAME $COMPONENTS
+deb-src http://deb.debian.org/debian/ $CODENAME $COMPONENTS
 
-deb http://deb.debian.org/debian-security ${CODENAME}-security $COMPONENTES
-deb-src http://deb.debian.org/debian-security ${CODENAME}-security $COMPONENTES
+deb http://deb.debian.org/debian-security ${CODENAME}-security $COMPONENTS
+deb-src http://deb.debian.org/debian-security ${CODENAME}-security $COMPONENTS
 
-deb http://deb.debian.org/debian/ ${CODENAME}-updates $COMPONENTES
-deb-src http://deb.debian.org/debian/ ${CODENAME}-updates $COMPONENTES
+deb http://deb.debian.org/debian/ ${CODENAME}-updates $COMPONENTS
+deb-src http://deb.debian.org/debian/ ${CODENAME}-updates $COMPONENTS
 EOF
 fi
 
-# 32 bits, necessario para o steam e parte do wine
+# 32-bit, needed by Steam and parts of Wine
 dpkg --add-architecture i386
 
 apt update

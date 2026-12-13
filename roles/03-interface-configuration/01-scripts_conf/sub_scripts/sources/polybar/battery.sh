@@ -1,7 +1,7 @@
 if [ "$BATTERY_TYPE" != "none" ] && [ -n "$BATTERY_TYPE" ]; then
     RIGHT_MODULES="${RIGHT_MODULES} battery"
 
-    # Acumula a configuração da bateria
+    # Accumulate the battery module config
     MODULE_CONFIGS+="$(cat <<EOF
 
 [module/battery]

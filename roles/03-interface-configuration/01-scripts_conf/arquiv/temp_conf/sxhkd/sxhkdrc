@@ -1,31 +1,31 @@
-#reitro conf 
+# aerox system keybindings
 #
-#sound keys
+# sound keys
 #
 
-#nvim like, tá faltando várias mas nem o normal é estavel né ;-;
+# vim-like bindings (incomplete)
 
-# Focus estilo Vim
+# Vim-style focus
 super + {h,j,k,l}
     bspc node -f {west,south,north,east}
 
-# Swap estilo Vim
+# Vim-style swap
 super + shift + {h,j,k,l}
     bspc node -s {west,south,north,east}
 
-# Aumentar volume
+# Volume up
 XF86AudioRaiseVolume
     pactl set-sink-volume @DEFAULT_SINK@ +10%
 
-# Diminuir volume
+# Volume down
 XF86AudioLowerVolume
     pactl set-sink-volume @DEFAULT_SINK@ -10%
 
-# Mutar/Desmutar o som
+# Toggle mute
 XF86AudioMute
     pactl set-sink-mute @DEFAULT_SINK@ toggle
 
-# Mutar/Desmutar microfone
+# Toggle microphone mute
 XF86AudioMicMute
     pactl set-source-mute @DEFAULT_SOURCE@ toggle
 
@@ -33,34 +33,33 @@ XF86AudioMicMute
 # wm independent hotkeys
 #
 
-# Print Screen com Flameshot
+# Screenshot with Flameshot
 Print
     flameshot gui
 
-# Rofi (menu de apps)
+# Rofi (app launcher)
 super + d
     rofi -show drun
 
-# Terminal Alacritty
+# Alacritty terminal
 super + Return
     alacritty
 
-# Terminal Kitty
+# Kitty terminal
 super + BackSpace
     kitty
 
-# Bloquear a tela
-# O i3lock-fancy e' instalado pelo 02-install e uma versao customizada e'
-# colocada em /usr/local/bin, mas nada no sistema chamava ele -- nao
-# havia nenhum atalho de bloqueio.
+# Lock the screen.
+# i3lock-fancy is installed by 02-install and a customised copy goes to
+# /usr/local/bin, but nothing in the system ever invoked it -- there was
+# no lock keybinding at all.
 super + shift + x
     i3lock-fancy
 
-# NOTA: aqui existia um atalho "super + alt + t -> altera-pit".
-# O comando altera-pit nao existe no projeto nem em nenhum pacote; era
-# resquicio da feature de mudar a escala em runtime, que ainda nao foi
-# escrita (ver usr/libexec/aerox/aerox_scale/). Atalho removido ate a
-# feature existir.
+# NOTE: there used to be a "super + alt + t -> altera-pit" binding here.
+# altera-pit does not exist in the project or in any package; it was a
+# leftover of the runtime-rescale feature, which has not been written
+# yet (see usr/libexec/aerox/aerox_scale/). Removed until it exists.
 
 # make sxhkd reload its configuration files:
 super + Escape
@@ -74,11 +73,11 @@ super + Escape
 super + alt + {q,r}
 	bspc {quit,wm -r}
 
-# Fecha a janela normalmente
+# Close the window
 super + q
 	bspc node -c
 
-# Mata a janela (força o encerramento)
+# Kill the window (force)
 super + shift + q
 	bspc node -k
 
@@ -86,7 +85,7 @@ super + shift + q
 super + m
 	bspc desktop -l next
 
-# swap the current node and the biggest window/ troca a janela atual com a maior q tem
+# swap the current node with the biggest window
 super + g
 	bspc node -s biggest.window
 
@@ -106,11 +105,11 @@ super + ctrl + {m,x,y,z}
 # focus/swap
 #
 
-# Focus na direção
+# Focus in a direction
 super + {Left,Down,Up,Right}
     bspc node -f {west,south,north,east}
 
-# Trocar (swap) com a janela na direção
+# Swap with the window in a direction
 super + shift + {Left,Down,Up,Right}
     bspc node -s {west,south,north,east}
 
@@ -118,8 +117,7 @@ super + shift + {Left,Down,Up,Right}
 super + {_,shift + }{1-9,0}
 	bspc {desktop -f,node -d} '^{1-9,10}'
 
-#ajeita umas coisas ai 
-# mover janela para direção e reorganizar layout
+# move the window in a direction and rebalance the layout
 super + ctrl + Left
     bspc node -n west; bspc node -r
 
@@ -156,17 +154,17 @@ super + ctrl + Down
 # move/resize
 #
 
-# resize horizontal (esquerda diminui, direita aumenta)
+# horizontal resize (left shrinks, right grows)
 super + alt + Left
-    bspc node -z right -20 0     # Contrai pela direita
+    bspc node -z right -20 0     # shrink from the right
 super + alt + Right
-    bspc node -z right 20 0      # Expande pela direita
+    bspc node -z right 20 0      # grow from the right
 
-# resize vertical (cima diminui, baixo aumenta)
+# vertical resize (up shrinks, down grows)
 super + alt + Up
-    bspc node -z bottom 0 -20    # Contrai pela base
+    bspc node -z bottom 0 -20    # shrink from the bottom
 super + alt + Down
-    bspc node -z bottom 0 20     # Expande pela base
+    bspc node -z bottom 0 20     # grow from the bottom
 
 # move a floating window
 super + ctrl + {Left,Down,Up,Right}

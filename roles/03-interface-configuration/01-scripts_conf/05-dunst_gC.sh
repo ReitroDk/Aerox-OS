@@ -3,20 +3,20 @@ set -euo pipefail
 
 source "./sub_scripts/sources/dunst/dunst_calc.sh"
 
-# o diretorio de saida pode nao existir num clone limpo do git
-# (git nao versiona diretorio vazio)
+# the output directory may not exist in a clean git clone
+# (git does not track empty directories)
 mkdir -p "./arquiv/temp_conf/dunst"
 
 cat <<EOF > ./arquiv/temp_conf/dunst/dunstrc
 [global]
 font = ${DUNST_FONT}
 
-# se quiser largura “flexível” até um máximo:
+# for a flexible width up to a maximum:
 # width = (0, ${DUNST_WIDTH})
-# se quiser largura fixa:
+# for a fixed width:
 width = ${DUNST_WIDTH}
 
-# equivalente ao “height antigo” (altura máxima):
+# equivalent to the old "height" (maximum height):
 height = (0, ${DUNST_HEIGHT})
 
 origin = top-right
@@ -50,7 +50,7 @@ background = "#1e1e2edd"
 foreground = "#ffffff"
 frame_color = "#285577"
 timeout = 8
-# NAO coloque "font" aqui: dunst so aceita "font" na secao [global].
+# Do NOT put "font" here: dunst only accepts "font" in [global].
 EOF
 
 
