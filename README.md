@@ -248,14 +248,14 @@ it found and fixed the bugs listed in the commit log, ran an end-to-end
 install in a VM, translated the comments from Portuguese to English and
 wrote this file. The commits it touched carry a `Co-Authored-By` line.
 
-Measured with `git blame` over the 4058 tracked lines of text:
+Measured with `git blame` over the 4084 tracked lines of text:
 
 | | lines | share |
 |---|---|---|
 | original code, as written in v1.0.1 | 2452 | 60% |
 | bug fixes and new logic | 658 | 16% |
-| comments translated to English | 630 | 16% |
-| documentation (this file, `note`) | 318 | 8% |
+| comments translated to English | 630 | 15% |
+| documentation (this file, `note`) | 344 | 8% |
 
 Line counts flatter the debugging and undersell the design, so read the
 table for what it is: nothing in the bottom three rows would exist
