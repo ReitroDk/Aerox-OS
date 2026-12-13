@@ -3,6 +3,10 @@ set -e
 
 source $UTILS_DIR/detect/values/*-XDPI_type/value
 
+# o diretorio de saida pode nao existir num clone limpo do git
+# (git nao versiona diretorio vazio)
+mkdir -p "./arquiv/temp_conf/rofi"
+
 cat <<EOF > ./arquiv/temp_conf/rofi/config.rasi
 @theme "/usr/share/aerox/configs/rofi/themes/01-rofi_theme"
 

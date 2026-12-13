@@ -3,6 +3,10 @@ set -euo pipefail
 
 source "./sub_scripts/sources/dunst/dunst_calc.sh"
 
+# o diretorio de saida pode nao existir num clone limpo do git
+# (git nao versiona diretorio vazio)
+mkdir -p "./arquiv/temp_conf/dunst"
+
 cat <<EOF > ./arquiv/temp_conf/dunst/dunstrc
 [global]
 font = ${DUNST_FONT}

@@ -1,3 +1,7 @@
+# MUST be sourced. Cria o diretorio de saida: num clone limpo do git ele
+# pode nao existir, porque git nao versiona diretorio vazio.
+mkdir -p ./arquiv/temp_conf/polybar
+
 cat <<EOF > ./arquiv/temp_conf/polybar/config.ini 
 ;   To learn more about how to configure Polybar
 ;   go to https://github.com/polybar/polybar

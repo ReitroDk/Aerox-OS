@@ -5,6 +5,10 @@ set -e
 
 source "./sub_scripts/sources/bspwm/bsp_calc.sh"
 
+# o diretorio de saida pode nao existir num clone limpo do git
+# (git nao versiona diretorio vazio)
+mkdir -p "./arquiv/temp_conf/bspwm"
+
 ########################
 # 1) DEBUG             #
 ########################

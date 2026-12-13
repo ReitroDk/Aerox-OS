@@ -3,6 +3,10 @@ set -euo pipefail
 
 source "$UTILS_DIR/detect/values/"*-XDPI_type/value
 
+# o diretorio de saida pode nao existir num clone limpo do git
+# (git nao versiona diretorio vazio)
+mkdir -p "./arquiv/etc/lightdm"
+
 BASE_DPI=96
 BASE_CURSOR=24
 
