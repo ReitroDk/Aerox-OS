@@ -6,9 +6,8 @@
 roles/02-system-pre-assets/arquiv/usr/share/fonts/JetBrainsMono.zip
 roles/01-Basic/02-install/arquiv/*.deb
 
-# Staging dirs populated at runtime by 02-copy_pre_assents.sh
-# (the archives above are extracted here before being copied to /)
-roles/02-system-pre-assets/arquiv/usr/share/fonts/JetBrainsMono/
+# Cursor theme is still shipped as a .7z and extracted at install time;
+# ignore only the directory it unpacks into.
 roles/02-system-pre-assets/arquiv/usr/share/icons/*/
 
 # ---------------------------------------------------------------------------
