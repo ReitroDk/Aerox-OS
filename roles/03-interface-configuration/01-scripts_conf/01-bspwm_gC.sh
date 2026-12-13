@@ -50,7 +50,6 @@ bspc rule -a librewolf-1 desktop='^1' follow=off
 bspc rule -a steam       desktop='^3' follow=off
 bspc rule -a discord     desktop='^3' follow=off
 bspc rule -a kitty-term2 desktop='^2' follow=off
-bspc rule -a Session     desktop='^4' follow=off
 
 bspc rule -a "zenity:*:Steam installer" desktop='^3' follow=off
 

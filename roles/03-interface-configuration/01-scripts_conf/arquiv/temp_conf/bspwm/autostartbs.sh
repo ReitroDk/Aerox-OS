@@ -107,10 +107,6 @@ start_services() {
 
     # Steam
     pgrep -x steam >/dev/null || steam &
-    sleep 0.2
-
-    # Session
-    pgrep -f network.loki.Session >/dev/null || flatpak run network.loki.Session &
 }  # <-- end of start_services
 
 

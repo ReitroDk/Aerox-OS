@@ -49,8 +49,8 @@ sudo ./main.sh
 
 Then reboot. LightDM will start and the bspwm session is the default.
 
-The run takes a while — it installs around 50 packages plus two
-Flatpaks. A log is written to `/var/log/system_installer.log`.
+The run takes a while — it installs around 50 packages plus one
+Flatpak. A log is written to `/var/log/system_installer.log`.
 
 ### Run it once
 
@@ -80,7 +80,7 @@ Run it once, on a fresh system.
 | Files | ranger |
 | Audio | PipeWire + WirePlumber |
 | Other | Steam, Wine, mpv, Flameshot, fastfetch, cava |
-| Flatpak | Discord, Session |
+| Flatpak | Discord |
 
 ## How it works
 
