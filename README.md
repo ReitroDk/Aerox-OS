@@ -17,7 +17,8 @@ caused by using this system or these scripts. **Use at your own risk.**
 This script rewrites files under `/etc`, installs and configures
 packages, replaces your APT sources, and copies a whole tree into `/`.
 Read it before running it. Do not run it on a machine you care about
-without a backup.
+without a backup. actually it is made for a fresh machine 
+(just after the debian 13 installation)
 
 ---
 
@@ -157,8 +158,8 @@ erring small is what keeps it from overflowing its window.
   3440x1440 from 1879x656 to 1399x656. `dunst_calc.sh` already does
   exactly this.
 
-  It is left out by default because the layout is tuned for 16:9 and the
-  author prefers not to change what is working there.
+  It is left out by default because I wanted to only use claude
+  to find minor bugs and translate my comments to english.
 - **No runtime reconfiguration.** Everything is computed once, at
   install time. Plugging in a different monitor or changing resolution
   afterwards leaves the wallpaper, DPI, fonts and window rectangles at
@@ -237,8 +238,8 @@ text ships next to it as `themes/license`.
 
 ## Credits
 
-Aerox is written and maintained by
-[ReitroDk](https://github.com/ReitroDk). The design is his: the bspwm
+Aerox is written and maintained me
+[ReitroDk](https://github.com/ReitroDk). I made the bspwm
 layout, the scaling maths, the generator architecture, the detection
 pipeline.
 
@@ -246,7 +247,8 @@ This release was debugged with [Claude
 Code](https://claude.com/claude-code) (Anthropic) over a single session:
 it found and fixed the bugs listed in the commit log, ran an end-to-end
 install in a VM, translated the comments from Portuguese to English and
-wrote this file. The commits it touched carry a `Co-Authored-By` line.
+help me wrote this file (README).
+The commits it touched carry a `Co-Authored-By` line.
 
 Measured with `git blame` over the 4084 tracked lines of text:
 
