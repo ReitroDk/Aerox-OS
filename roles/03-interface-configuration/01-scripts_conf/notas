@@ -1,0 +1,10 @@
+deixar a linha do fastfetch + dinamica
+
+polybar dinamicidade, apenas 20 letras?
+
+
+sysstatus 
+sensors | awk '/Package id 0/ {print $4}'
+pode n funcionar em amd
+
+e o sensors pode n estar configurado

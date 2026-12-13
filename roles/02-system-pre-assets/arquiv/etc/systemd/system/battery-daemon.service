@@ -1,0 +1,12 @@
+[Unit]
+Description=Battery daemon (upower, minimal)
+After=upower.service systemd-logind.service
+Requires=upower.service
+
+[Service]
+ExecStart=/usr/libexec/aerox/services/battery-daemon.sh
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+

@@ -1,0 +1,3 @@
+[general]
+# ~/.config/alacritty/alacritty.toml
+import = ["/usr/share/aerox/configs/alacritty/alacritty.toml"]

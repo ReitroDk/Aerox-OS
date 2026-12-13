@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+
+cp -aT ./arquiv/temp_conf /usr/share/aerox/configs
+

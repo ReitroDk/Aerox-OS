@@ -1,0 +1,3 @@
+# ~/.config/sxhkd/sxhkdrc
+#you can overwrite things here
+include /usr/share/aerox/configs/sxhkd/sxhkdrc

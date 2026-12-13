@@ -1,0 +1,6 @@
+[Default Applications]
+inode/directory=kitty-cd.desktop
+
+[Added Associations]
+inode/directory=kitty-cd.desktop;
+

@@ -1,0 +1,2 @@
+// ~/.config/rofi/config.rasi
+@import "/usr/share/aerox/configs/rofi/config.rasi"

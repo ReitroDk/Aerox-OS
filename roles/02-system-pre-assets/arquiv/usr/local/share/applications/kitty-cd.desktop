@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Kitty (Open Directory)
+Comment=Open Kitty in the selected directory
+Exec=kitty --working-directory %f
+Terminal=false
+MimeType=inode/directory;
+Categories=System;TerminalEmulator;

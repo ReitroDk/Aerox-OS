@@ -1,0 +1,43 @@
+# ---------------------------------------------------------------------------
+# Large binaries — GitHub rejects files over 100 MB.
+# See README for how these are obtained at install time.
+# ---------------------------------------------------------------------------
+*.tar.zst
+roles/02-system-pre-assets/arquiv/usr/share/fonts/JetBrainsMono.zip
+roles/01-Basic/02-install/arquiv/*.deb
+
+# Staging dirs populated at runtime by 02-copy_pre_assents.sh
+# (the archives above are extracted here before being copied to /)
+roles/02-system-pre-assets/arquiv/usr/share/fonts/JetBrainsMono/
+roles/02-system-pre-assets/arquiv/usr/share/icons/*/
+
+# ---------------------------------------------------------------------------
+# Generated output — do not edit by hand, edit the generator instead.
+# ---------------------------------------------------------------------------
+
+# utils/detect/values/*/value  <- written by each detect.sh
+utils/detect/values/*/value
+
+# roles/03-interface-configuration/01-scripts_conf/*_gC.sh write these
+roles/03-interface-configuration/01-scripts_conf/arquiv/temp_conf/bspwm/bspwmrc
+roles/03-interface-configuration/01-scripts_conf/arquiv/temp_conf/dunst/dunstrc
+roles/03-interface-configuration/01-scripts_conf/arquiv/temp_conf/kitty/sysKitty.conf
+roles/03-interface-configuration/01-scripts_conf/arquiv/temp_conf/polybar/config.ini
+roles/03-interface-configuration/01-scripts_conf/arquiv/temp_conf/polybar/scripts/brightness.sh
+roles/03-interface-configuration/01-scripts_conf/arquiv/temp_conf/polybar/scripts/brightness-up.sh
+roles/03-interface-configuration/01-scripts_conf/arquiv/temp_conf/polybar/scripts/brightness-down.sh
+roles/03-interface-configuration/01-scripts_conf/arquiv/temp_conf/rofi/config.rasi
+roles/03-interface-configuration/01-scripts_conf/arquiv/temp_conf/sysstatus/sysstatus.sh
+roles/03-interface-configuration/01-scripts_conf/arquiv/temp_conf/xresources/Xconf
+
+# roles/02-system-pre-assets/01-lighdm_gC.sh writes this
+roles/02-system-pre-assets/arquiv/etc/lightdm/lightdm-gtk-greeter.conf
+
+# ---------------------------------------------------------------------------
+# Logs and editor leftovers
+# ---------------------------------------------------------------------------
+system_installer.log
+*.log
+*.bak
+*~
+.*.swp
