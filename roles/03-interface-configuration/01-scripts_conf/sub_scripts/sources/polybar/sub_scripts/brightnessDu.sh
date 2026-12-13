@@ -1,6 +1,7 @@
 #!/bin/bash
 
 OUT_DIR="./arquiv/temp_conf/polybar/scripts"
+mkdir -p "$OUT_DIR"
 
 # brightness-down.sh
 cat > "${OUT_DIR}/brightness-down.sh" <<'EOF'
@@ -140,3 +141,5 @@ chmod +x \
   "${OUT_DIR}/brightness-up.sh" \
   "${OUT_DIR}/brightness-down.sh"
 
+# sinaliza para brightness.sh que o [module/brightness] pode ser declarado
+BRIGHTNESS_SCRIPTS_OK=1
