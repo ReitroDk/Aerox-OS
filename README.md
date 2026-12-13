@@ -1,3 +1,7 @@
+# system preview 
+<img width="2560" height="1440" alt="image" src="https://github.com/user-attachments/assets/5988639c-234c-48cd-9735-69cd1029401c" />
+
+
 # Aerox OS (Work in Progress)
 
 Aerox OS is a custom Linux setup based on Debian 13. It is **not a
@@ -238,13 +242,13 @@ text ships next to it as `themes/license`.
 
 ## Credits
 
-Aerox is written and maintained me
+Aerox is written and maintained by me:
 [ReitroDk](https://github.com/ReitroDk). I made the bspwm
 layout, the scaling maths, the generator architecture, the detection
 pipeline.
 
-This release was debugged with [Claude
-Code](https://claude.com/claude-code) (Anthropic) over a single session:
+This release was debugged with:
+[ClaudeCode](https://claude.com/claude-code) (Anthropic) over a single session:
 it found and fixed the bugs listed in the commit log, ran an end-to-end
 install in a VM, translated the comments from Portuguese to English and
 help me wrote this file (README).
