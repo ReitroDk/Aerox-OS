@@ -235,6 +235,32 @@ text ships next to it as `themes/license`.
 
 ---
 
+## Credits
+
+Aerox is written and maintained by
+[ReitroDk](https://github.com/ReitroDk). The design is his: the bspwm
+layout, the scaling maths, the generator architecture, the detection
+pipeline.
+
+This release was debugged with [Claude
+Code](https://claude.com/claude-code) (Anthropic) over a single session:
+it found and fixed the bugs listed in the commit log, ran an end-to-end
+install in a VM, translated the comments from Portuguese to English and
+wrote this file. The commits it touched carry a `Co-Authored-By` line.
+
+Measured with `git blame` over the 4058 tracked lines of text:
+
+| | lines | share |
+|---|---|---|
+| original code, as written in v1.0.1 | 2452 | 60% |
+| bug fixes and new logic | 658 | 16% |
+| comments translated to English | 630 | 16% |
+| documentation (this file, `note`) | 318 | 8% |
+
+Line counts flatter the debugging and undersell the design, so read the
+table for what it is: nothing in the bottom three rows would exist
+without the top one.
+
 ## Contributing
 
 Issues and pull requests are welcome. A few things worth knowing:
