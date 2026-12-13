@@ -81,6 +81,26 @@ deb-src http://deb.debian.org/debian/ ${CODENAME}-updates $COMPONENTS
 EOF
 fi
 
+# The Debian installer leaves the install medium itself in
+# /etc/apt/sources.list:
+#
+#   deb cdrom:[Debian GNU/Linux 13.3.0 _Trixie_ - Official amd64 NETINST ...]/ trixie ...
+#
+# Once the machine is running without that ISO mounted, apt cannot reach
+# it and `apt update` exits 100 -- which under `set -e` kills the script
+# on its very first useful command. Verified on a clean 13.3 netinst
+# install: exit code 100, and a `set -e` block never reached the next
+# line.
+#
+# In the classic branch above the whole file is rewritten, so the line is
+# already gone. In the deb822 branch sources.list is left alone, so we
+# have to comment it out here.
+if [ -f "$CLASSIC" ] && grep -q '^deb cdrom:' "$CLASSIC"; then
+    backup "$CLASSIC"
+    sed -i 's|^deb cdrom:|# disabled by aerox (install medium not available): &|' "$CLASSIC"
+    echo "==> install medium (cdrom:) commented out in $CLASSIC"
+fi
+
 # 32-bit, needed by Steam and parts of Wine
 dpkg --add-architecture i386
 
